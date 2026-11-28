@@ -8,3 +8,5 @@ server/static/
 # Environment variables
 client/.env
 server/.env
+
+node_modules/
