@@ -1,0 +1,10 @@
+# Dependencies
+client/node_modules/
+server/node_modules/
+
+# Next.js
+client/.next/
+server/static/
+# Environment variables
+client/.env
+server/.env
