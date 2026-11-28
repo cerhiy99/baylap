@@ -5,7 +5,7 @@ import Providers from '../store/providers';
 type Params = Promise<{ lang: Locale }>;
 
 export async function generateStaticParams() {
-  return i18n.locales.map((locale) => ({ lang: locale }));
+  return i18n.locales.map(locale => ({ lang: locale }));
 }
 
 export const viewport = {
@@ -25,12 +25,9 @@ export default async function RootLayout({
 
   return (
     <html lang={lang == 'ru' ? lang : 'uk'}>
-       <TranslationProvider lang={lang}>
-          <Providers>
-      {children}
-
-          </Providers>
-        </TranslationProvider>
+      <TranslationProvider lang={lang}>
+        <Providers>{children}</Providers>
+      </TranslationProvider>
     </html>
   );
 }
