@@ -18,6 +18,7 @@ type CategoriesProps = {
   open: string;
   setOpen: any;
   isMob: boolean;
+  linia?: string;
 };
 
 const Gender: React.FC<CategoriesProps> = ({
@@ -29,6 +30,7 @@ const Gender: React.FC<CategoriesProps> = ({
   open,
   setOpen,
   isMob,
+  linia,
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams(); // Отримуємо поточні параметри URL
@@ -89,23 +91,23 @@ const Gender: React.FC<CategoriesProps> = ({
     if (brand)
       router.push(
         getLocalizedPath(
-          `/${lang}/brands/${brand}/1?${sortSearchParams(newSearchParams).toString()}`,
-          lang
+          `/${lang}/brands/${brand}${linia ? `/${linia}` : ''}/1?${sortSearchParams(newSearchParams).toString()}`,
+          lang,
         ),
-        { scroll: false }
+        { scroll: false },
       );
     else
       router.push(
         getLocalizedPath(
           `${currentPathname}/1?${sortSearchParams(newSearchParams).toString()}`,
-          lang
+          lang,
         ),
-        { scroll: false }
+        { scroll: false },
       );
   };
 
   const toggleDropdown = () => {
-    setIsDropdownOpen((prevState) => !prevState);
+    setIsDropdownOpen(prevState => !prevState);
     setOpen(nameOpen);
   };
 
@@ -125,13 +127,13 @@ const Gender: React.FC<CategoriesProps> = ({
         style={{
           left: '5px',
           width: '160px',
-          display: ((isDropdownOpen && !isMobile) || nameOpen == open) ? 'block' : 'none'
+          display: (isDropdownOpen && !isMobile) || nameOpen == open ? 'block' : 'none',
         }}
         className={isMobile ? 'dropdownFilterMobile dropdown' : ''}
       >
         {/* Алфавітний фільтр видалено */}
         <ul className="brands-list filter-scroll" ref={scrollContainerRef}>
-          {sortedCategories.map((category) => (
+          {sortedCategories.map(category => (
             <li key={category.name} className="category-item">
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <input
@@ -141,9 +143,7 @@ const Gender: React.FC<CategoriesProps> = ({
                   style={{ display: 'none' }}
                 />
                 <span className="custom-checkbox"></span>
-                <span className="category-name">
-                  {category.name}
-                </span>
+                <span className="category-name">{category.name}</span>
               </label>
             </li>
           ))}

@@ -29,6 +29,7 @@ type CategoriesProps = {
   open: string;
   setOpen: any;
   isMob: boolean;
+  linia?: string;
 };
 
 const Categories: React.FC<CategoriesProps> = ({
@@ -41,6 +42,7 @@ const Categories: React.FC<CategoriesProps> = ({
   open,
   setOpen,
   isMob,
+  linia,
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -76,13 +78,13 @@ const Categories: React.FC<CategoriesProps> = ({
     const currentCategoryIdInUrl = searchParams.get('category');
     const newSelectedState: Record<number, boolean> = {};
 
-    listCategories.forEach((cat) => {
+    listCategories.forEach(cat => {
       newSelectedState[cat.id] = false;
     });
 
     if (currentCategoryIdInUrl) {
       const id = parseInt(currentCategoryIdInUrl);
-      if (!isNaN(id) && listCategories.some((cat) => cat.id === id)) {
+      if (!isNaN(id) && listCategories.some(cat => cat.id === id)) {
         newSelectedState[id] = true;
       }
     }
@@ -107,19 +109,19 @@ const Categories: React.FC<CategoriesProps> = ({
 
     if (brand) {
       return getLocalizedPath(
-        `/${lang}/brands/${brand}/1?${sortSearchParams(newSearchParams).toString()}`,
-        lang
+        `/${lang}/brands/${brand}${linia ? `/${linia}` : ''}/1?${sortSearchParams(newSearchParams).toString()}`,
+        lang,
       );
     } else {
       if (isThisCategoryCurrentlySelected) {
         return getLocalizedPath(
           `/${lang}/goods/1?${sortSearchParams(newSearchParams).toString()}`,
-          lang
+          lang,
         );
       } else {
         return getLocalizedPath(
           `/${lang}/goods/${categoryUrl}/1?${sortSearchParams(newSearchParams).toString()}`,
-          lang
+          lang,
         );
       }
     }
@@ -133,7 +135,7 @@ const Categories: React.FC<CategoriesProps> = ({
   };
 
   const toggleDropdown = () => {
-    setIsDropdownOpen((prevState) => !prevState);
+    setIsDropdownOpen(prevState => !prevState);
     setOpen(nameOpen);
   };
 
@@ -149,46 +151,48 @@ const Categories: React.FC<CategoriesProps> = ({
           {isDropdownOpen ? <UpSVG /> : <DownSVG />}
         </span>
       </div>
-        <div
-          style={{
-              left: '5px',
-              display: ((isDropdownOpen && !isMobile) || nameOpen == open) ? 'block' : 'none'
-          }}
-          className={isMobile ? 'dropdownFilterMobile dropdown' : ''}
+      <div
+        style={{
+          left: '5px',
+          display: (isDropdownOpen && !isMobile) || nameOpen == open ? 'block' : 'none',
+        }}
+        className={isMobile ? 'dropdownFilterMobile dropdown' : ''}
       >
-          <ul className="brands-list filter-scroll" ref={scrollContainerRef}>
-              {sortedCategories.map((category) => {
-                  const categoryEngUrl = UkrToEng(category.nameru);
-                  const generatedHref = getHandleCheckboxChange(category.id, categoryEngUrl);
+        <ul className="brands-list filter-scroll" ref={scrollContainerRef}>
+          {sortedCategories.map(category => {
+            const categoryEngUrl = UkrToEng(category.nameru);
+            const generatedHref = getHandleCheckboxChange(category.id, categoryEngUrl);
 
-                  return (
-                      <li key={category.id} className="category-item">
-                          <Link
-                              href={generatedHref.endsWith('?') ? generatedHref.slice(0, -1) : generatedHref}
-                              onClick={(e) => handleCheckboxChange(category.id, categoryEngUrl, e)}
-                              style={{ textDecoration: 'none', width: '100%' }}
-                          >
-                              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                                  <input
-                                      type="checkbox"
-                                      checked={
-                                          selectedCategories[category.id] ||
-                                          currentPathname?.includes(categoryEngUrl) ||
-                                          false
-                                      }
-                                      readOnly
-                                      style={{ display: 'none' }}
-                                  />
-                                  <span className="custom-checkbox"></span>
-                                  <span className="category-name">
-                                      {lang !== 'ru' ? category.nameuk : category.nameru}
-                                  </span>
-                              </label>
-                          </Link>
-                      </li>
-                  );
-              })}
-          </ul>
+            return (
+              <li key={category.id} className="category-item">
+                <Link
+                  href={generatedHref.endsWith('?') ? generatedHref.slice(0, -1) : generatedHref}
+                  onClick={e => handleCheckboxChange(category.id, categoryEngUrl, e)}
+                  style={{ textDecoration: 'none', width: '100%' }}
+                >
+                  <label
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={
+                        selectedCategories[category.id] ||
+                        currentPathname?.includes(categoryEngUrl) ||
+                        false
+                      }
+                      readOnly
+                      style={{ display: 'none' }}
+                    />
+                    <span className="custom-checkbox"></span>
+                    <span className="category-name">
+                      {lang !== 'ru' ? category.nameuk : category.nameru}
+                    </span>
+                  </label>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );

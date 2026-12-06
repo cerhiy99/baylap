@@ -26,7 +26,7 @@ function generateLocalizedUrls(path: string) {
       acc[lang] = `${BASE_URL}/${lang}${path}`;
       return acc;
     },
-    {} as Record<string, string>
+    {} as Record<string, string>,
   );
 
   return alternates;
@@ -35,14 +35,14 @@ function generateLocalizedUrls(path: string) {
 // Генерація статичних сторінок
 function generateStaticPages() {
   return [
-    ...STATIC_PAGES.flatMap((page) =>
-      LANGUAGES.map((lang) => ({
+    ...STATIC_PAGES.flatMap(page =>
+      LANGUAGES.map(lang => ({
         url: `${BASE_URL}/${lang}${page}`,
         lastModified: new Date(),
         alternates: generateLocalizedUrls(`${page}`),
-      }))
+      })),
     ),
-    ...LANGUAGES.map((lang) => ({
+    ...LANGUAGES.map(lang => ({
       url: `${BASE_URL}/${lang}`,
       lastModified: new Date(),
       alternates: generateLocalizedUrls(''),
@@ -63,7 +63,7 @@ async function generateDynamicGoodsPages() {
   // Створюємо масив з чисел від 1 до numberOfPages
   const pagesArray = Array.from({ length: numberOfPages }, (_, i) => i + 1);
 
-  return LANGUAGES.map((lang) => ({
+  return LANGUAGES.map(lang => ({
     url: `${BASE_URL}/${lang}goods/1`,
     lastModified: new Date(),
     alternates: generateLocalizedUrls(`/goods/1`),
@@ -87,12 +87,12 @@ async function generateDynamicGoodsPagesCategory() {
     const pageNumbers = [1];
 
     // Ітеруємо по кожному номеру сторінки та мові
-    return pageNumbers.flatMap((pageNumber) =>
-      LANGUAGES.map((lang) => ({
+    return pageNumbers.flatMap(pageNumber =>
+      LANGUAGES.map(lang => ({
         url: `${BASE_URL}/${lang}goods/${url}/${pageNumber}`,
         lastModified: new Date(),
         alternates: generateLocalizedUrls(`/goods/${url}/${pageNumber}`),
-      }))
+      })),
     );
   });
 }
@@ -101,7 +101,7 @@ async function generateDynamicGoodsPagesCategory() {
 async function generateDynamicGoodsPagesSubcategory() {
   const response = await fetch(
     `${process.env.NEXT_PUBLIC_API_SERVER}goods/getSubcategoryForSiteMap`,
-    { next: { revalidate: revalidateTime } }
+    { next: { revalidate: revalidateTime } },
   );
   if (!response.ok) throw new Error('Failed to fetch goods pages');
   const data = await response.json();
@@ -115,7 +115,7 @@ async function generateDynamicGoodsPagesSubcategory() {
     const pageNumbers = Array.from({ length: countPages }, (_, i) => i + 1);
 
     // Ітеруємо по кожному номеру сторінки та мові
-    return LANGUAGES.map((lang) => ({
+    return LANGUAGES.map(lang => ({
       url: `${BASE_URL}/${lang}goods/${url}/1`,
       lastModified: new Date(),
       alternates: generateLocalizedUrls(`/goods/${url}/1`),
@@ -128,7 +128,7 @@ async function generateDynamicBrend() {
   const response = await fetch(`${process.env.NEXT_PUBLIC_API_SERVER}goods/getBrendsForSitemap`, {
     next: { revalidate: revalidateTime },
   });
-  console.log(4343,response)
+  console.log(4343, response);
   if (!response.ok) throw new Error('Failed to fetch goods pages');
   const data = await response.json();
 
@@ -142,12 +142,12 @@ async function generateDynamicBrend() {
     const pageNumbers = [1];
 
     // Ітеруємо по кожному номеру сторінки та мові
-    return pageNumbers.flatMap((pageNumber) =>
-      LANGUAGES.map((lang) => ({
+    return pageNumbers.flatMap(pageNumber =>
+      LANGUAGES.map(lang => ({
         url: `${BASE_URL}/${lang}brands/${url}/${pageNumber}`,
         lastModified: new Date(),
         alternates: generateLocalizedUrls(`/brands/${url}/${pageNumber}`),
-      }))
+      })),
     );
   });
 }
@@ -155,7 +155,7 @@ async function generateDynamicBrend() {
 async function generateDynamicDiscountPages() {
   const response = await fetch(
     `${process.env.NEXT_PUBLIC_API_SERVER}goods/GetDiscountFromSitemap`,
-    { next: { revalidate: revalidateTime } }
+    { next: { revalidate: revalidateTime } },
   );
   if (!response.ok) throw new Error('Failed to fetch goods pages');
   const data = await response.json();
@@ -167,11 +167,11 @@ async function generateDynamicDiscountPages() {
   const pagesArray = Array.from({ length: numberOfPages }, (_, i) => i + 1);
 
   return pagesArray.flatMap((pageNumber: number) =>
-    LANGUAGES.map((lang) => ({
+    LANGUAGES.map(lang => ({
       url: `${BASE_URL}/${lang}discount/${pageNumber}`,
       lastModified: new Date(),
       alternates: generateLocalizedUrls(`/discount/${pageNumber}`),
-    }))
+    })),
   );
 }
 
@@ -189,18 +189,18 @@ async function generateDynamicBlogPages() {
   const pagesArray = Array.from({ length: numberOfPages }, (_, i) => i + 1);
 
   return pagesArray.flatMap((pageNumber: number) =>
-    LANGUAGES.map((lang) => ({
+    LANGUAGES.map(lang => ({
       url: `${BASE_URL}/${lang}blog/${pageNumber}`,
       lastModified: new Date(),
       alternates: generateLocalizedUrls(`/bog/${pageNumber}`),
-    }))
+    })),
   );
 }
 
 async function generateDynamicSelectGoods() {
   const response = await fetch(
     `${process.env.NEXT_PUBLIC_API_SERVER}goods/getSelectGoodsForSitemapWithImg`,
-    { next: { revalidate: revalidateTime } }
+    { next: { revalidate: revalidateTime } },
   );
   if (!response.ok) throw new Error('Failed to fetch goods pages');
   const data = await response.json();
@@ -224,12 +224,12 @@ async function generateDynamicSelectGoods() {
     })
   );*/
   return urls.flatMap((x: any) =>
-    LANGUAGES.map((lang) => ({
+    LANGUAGES.map(lang => ({
       url: `${BASE_URL}/${lang}goods/${x.url}`,
       lastModified: new Date(),
       alternates: generateLocalizedUrls(`/goods/${x.url}`),
       images: x.img.map((img: any) => `${BASE_URL}${IMG_URL}${img.img}`),
-    }))
+    })),
   );
 }
 
@@ -242,17 +242,49 @@ async function generateDynamicSelectBlogs() {
 
   // Припустимо, що data.countPages повертає число, наприклад, 3
   const urls = data;
-  console.log(4234324, urls);
 
   // Створюємо масив з чисел від 1 до numberOfPages
 
   return urls.flatMap((url: number) =>
-    LANGUAGES.map((lang) => ({
+    LANGUAGES.map(lang => ({
       url: `${BASE_URL}/${lang}blog/${url}`,
       lastModified: new Date(),
       alternates: generateLocalizedUrls(`/blog/${url}`),
-    }))
+    })),
   );
+}
+
+async function getCategoryBrend() {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_SERVER}goods/getCategoryBrendForSitemap`,
+    { next: { revalidate: revalidateTime } },
+  );
+
+  if (!response.ok) throw new Error('Failed to fetch category + brand pages');
+
+  return response.json();
+}
+
+async function getSubcategoryBrend() {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_SERVER}goods/getSubcategoryBrendForSitemap`,
+    { next: { revalidate: revalidateTime } },
+  );
+
+  if (!response.ok) throw new Error('Failed to fetch subcategory + brand pages');
+
+  return response.json();
+}
+
+async function getBrendLinas() {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_SERVER}goods/getBrendLinasForSitemap`,
+    { next: { revalidate: revalidateTime } },
+  );
+
+  if (!response.ok) throw new Error('Failed to fetch brand + line pages');
+
+  return response.json();
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -267,5 +299,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(await generateDynamicSelectGoods()),
     ...(await generateDynamicBlogPages()),
     ...(await generateDynamicSelectBlogs()),
+    ...(await getCategoryBrend()),
+    ...(await getSubcategoryBrend()),
+    ...(await getBrendLinas()),
   ];
 }

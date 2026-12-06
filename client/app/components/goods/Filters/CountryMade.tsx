@@ -25,6 +25,7 @@ type Props = {
   open: string;
   setOpen: any;
   isMob: boolean;
+  linia?: string;
 };
 
 const CountryMade: React.FC<Props> = ({
@@ -36,6 +37,7 @@ const CountryMade: React.FC<Props> = ({
   open,
   setOpen,
   isMob,
+  linia,
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -68,7 +70,7 @@ const CountryMade: React.FC<Props> = ({
     const newSelectedState: Record<number, boolean> = {};
 
     // Ініціалізуємо всі країни як не вибрані
-    realCountries.forEach((country) => {
+    realCountries.forEach(country => {
       newSelectedState[country.id] = false;
     });
 
@@ -76,10 +78,10 @@ const CountryMade: React.FC<Props> = ({
     if (currentCountryIdsInUrl) {
       const ids = currentCountryIdsInUrl
         .split(',')
-        .map((idStr) => parseInt(idStr.trim()))
-        .filter((id) => !isNaN(id) && realCountries.some((country) => country.id === id)); // Перевірка на валідність ID
+        .map(idStr => parseInt(idStr.trim()))
+        .filter(id => !isNaN(id) && realCountries.some(country => country.id === id)); // Перевірка на валідність ID
 
-      ids.forEach((id) => {
+      ids.forEach(id => {
         newSelectedState[id] = true;
       });
     }
@@ -93,15 +95,15 @@ const CountryMade: React.FC<Props> = ({
       ? searchParams
           .get('country')!
           .split(',')
-          .map((idStr) => parseInt(idStr.trim()))
-          .filter((id) => !isNaN(id))
+          .map(idStr => parseInt(idStr.trim()))
+          .filter(id => !isNaN(id))
       : [];
 
     const isCurrentlySelected = currentCountryIds.includes(countryId);
 
     if (isCurrentlySelected) {
       // Якщо країна вже вибрана, знімаємо вибір
-      currentCountryIds = currentCountryIds.filter((id) => id !== countryId);
+      currentCountryIds = currentCountryIds.filter(id => id !== countryId);
     } else {
       // Якщо країна не вибрана, додаємо її
       currentCountryIds.push(countryId);
@@ -117,29 +119,29 @@ const CountryMade: React.FC<Props> = ({
     if (brand)
       router.push(
         getLocalizedPath(
-          `/${lang}/brands/${brand}/1?${sortSearchParams(newSearchParams).toString()}`,
-          lang
+          `/${lang}/brands/${brand}${linia ? `/${linia}` : ''}/1?${sortSearchParams(newSearchParams).toString()}`,
+          lang,
         ),
-        { scroll: false }
+        { scroll: false },
       );
     else
       router.push(
         getLocalizedPath(
           `${currentPathname}/1?${sortSearchParams(newSearchParams).toString()}`,
-          lang
+          lang,
         ),
-        { scroll: false }
+        { scroll: false },
       );
   };
 
   const toggleDropdown = () => {
-    setIsDropdownOpen((prevState) => !prevState);
+    setIsDropdownOpen(prevState => !prevState);
     setOpen(nameOpen);
   };
   // --- Динамічне формування алфавіту ---
   const dynamicAlphabet = useMemo(() => {
     const firstLetters = new Set<string>();
-    realCountries.forEach((country) => {
+    realCountries.forEach(country => {
       const nameToUse = lang !== 'ru' ? country.nameuk.trim() : country.nameru.trim();
       const firstChar = nameToUse.charAt(0);
       if (firstChar) {
@@ -162,8 +164,8 @@ const CountryMade: React.FC<Props> = ({
 
   // --- Сортовані країни з вибраними на початку ---
   const sortedCountriesWithSelectedFirst = useMemo(() => {
-    const selected = realCountries.filter((country) => selectedCountries[country.id]);
-    const unselected = realCountries.filter((country) => !selectedCountries[country.id]);
+    const selected = realCountries.filter(country => selectedCountries[country.id]);
+    const unselected = realCountries.filter(country => !selectedCountries[country.id]);
 
     // Сортуємо вибрані країни за алфавітом
     selected.sort((a, b) => {
@@ -193,7 +195,7 @@ const CountryMade: React.FC<Props> = ({
       let targetCountryId: number | undefined;
 
       // 1. Спробуємо знайти ID першої НЕВИБРАНОЇ країни, що відповідає літері
-      const unselectedTargetCountry = sortedCountriesWithSelectedFirst.find((country) => {
+      const unselectedTargetCountry = sortedCountriesWithSelectedFirst.find(country => {
         const isSelected = selectedCountries[country.id];
         if (isSelected) return false; // Пропускаємо вибрані країни
 
@@ -210,7 +212,7 @@ const CountryMade: React.FC<Props> = ({
       } else {
         // 2. Якщо невибрана країна не знайдена (тобто всі країни на цю літеру вже вибрані),
         // шукаємо ID першої (будь-якої) країни, що відповідає літері
-        const anyTargetCountry = sortedCountriesWithSelectedFirst.find((country) => {
+        const anyTargetCountry = sortedCountriesWithSelectedFirst.find(country => {
           const nameToCompare = lang !== 'ru' ? country.nameuk.trim() : country.nameru.trim();
           const firstChar = nameToCompare.charAt(0);
           if (!firstChar) return false;
@@ -226,7 +228,7 @@ const CountryMade: React.FC<Props> = ({
       if (targetCountryId !== undefined) {
         // Знаходимо DOM-елемент за data-country-id
         const targetElement = list.querySelector(
-          `[data-country-id="${targetCountryId}"]`
+          `[data-country-id="${targetCountryId}"]`,
         ) as HTMLElement;
         if (targetElement) {
           list.scrollTo({
@@ -259,13 +261,13 @@ const CountryMade: React.FC<Props> = ({
       <div
         style={{
           left: '15px',
-          display: ((isDropdownOpen && !isMobile) || nameOpen == open) ? 'block' : 'none'
+          display: (isDropdownOpen && !isMobile) || nameOpen == open ? 'block' : 'none',
         }}
         className={isMobile ? 'dropdownFilterMobile dropdown' : ''}
       >
         {realCountries.length > 10 && (
           <div className="brands-alphabet">
-            {dynamicAlphabet.map((letter) => (
+            {dynamicAlphabet.map(letter => (
               <button
                 key={letter}
                 className={`alphabet-button ${selectedLetter === letter ? 'active' : ''}`}
@@ -277,7 +279,7 @@ const CountryMade: React.FC<Props> = ({
           </div>
         )}
         <ul className="brands-list filter-scroll" ref={scrollContainerRef}>
-          {sortedCountriesWithSelectedFirst.map((country) => (
+          {sortedCountriesWithSelectedFirst.map(country => (
             <li key={country.id} className="brand-item" data-country-id={country.id}>
               <label
                 style={{

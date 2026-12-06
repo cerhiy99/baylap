@@ -27,6 +27,7 @@ type Props = {
   currentPathname?: string;
   realName?: string;
   isMob: boolean;
+  linia?: string;
 };
 
 const Filters = ({
@@ -38,6 +39,7 @@ const Filters = ({
   currentPathname,
   realName,
   isMob,
+  linia,
 }: Props) => {
   const [isMobile, setIsMobile] = useState(isMob);
   const [openFilter, setOpenFilter] = useState<string>('');
@@ -73,6 +75,7 @@ const Filters = ({
           open={openFilter}
           setOpen={setOpen}
           isMob={isMob}
+          linia={linia}
         />
       )}
       {filters.subcategories && (
@@ -86,6 +89,7 @@ const Filters = ({
           open={openFilter}
           setOpen={setOpen}
           isMob={isMob}
+          linia={linia}
         />
       )}
       {!noBrands && (
@@ -123,6 +127,7 @@ const Filters = ({
         open={openFilter}
         setOpen={setOpen}
         isMob={isMob}
+        linia={linia}
       />
       <Pruznachenia
         currentSearchParams={currentSearchParams}
@@ -134,6 +139,7 @@ const Filters = ({
         open={openFilter}
         setOpen={setOpen}
         isMob={isMob}
+        linia={linia}
       />
       <Gender
         currentPathname={currentPathname}
@@ -144,6 +150,7 @@ const Filters = ({
         open={openFilter}
         setOpen={setOpen}
         isMob={isMob}
+        linia={linia}
       />
       {
         //<VolumeSelector />
@@ -166,6 +173,8 @@ const Filters = ({
           open={openFilter}
           setOpen={setOpen}
           isMob={isMob}
+          isBrend={realName ? true : false}
+          linia={linia}
         />
       )}
       <PriceSelector
@@ -179,6 +188,7 @@ const Filters = ({
         open={openFilter}
         setOpen={setOpen}
         isMob={isMob}
+        linia={linia}
       />
       {filters.productFilters &&
         filters.productFilters.map((x: any) => (
@@ -193,6 +203,7 @@ const Filters = ({
             open={openFilter}
             setOpen={setOpen}
             isMob={isMob}
+            linia={linia}
           />
         ))}
     </div>

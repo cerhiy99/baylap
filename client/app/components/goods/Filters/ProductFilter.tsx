@@ -28,6 +28,7 @@ type ProductFilterProps = {
   open: string;
   setOpen: any;
   isMob: boolean;
+  linia?: string;
 };
 
 const ProductFilter: React.FC<ProductFilterProps> = ({
@@ -39,6 +40,7 @@ const ProductFilter: React.FC<ProductFilterProps> = ({
   open,
   setOpen,
   isMob,
+  linia,
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -73,7 +75,7 @@ const ProductFilter: React.FC<ProductFilterProps> = ({
 
     // Ініціалізуємо всі можливі значення як не вибрані
     const allPossibleValues = new Set([...filterData.valuesuk, ...filterData.valuesru]);
-    allPossibleValues.forEach((value) => {
+    allPossibleValues.forEach(value => {
       newSelectedState[value] = false;
     });
 
@@ -81,10 +83,10 @@ const ProductFilter: React.FC<ProductFilterProps> = ({
     if (currentFilterValuesInUrl) {
       const values = currentFilterValuesInUrl
         .split(',')
-        .map((val) => val.trim())
-        .filter((val) => val !== ''); // Фільтруємо порожні рядки
+        .map(val => val.trim())
+        .filter(val => val !== ''); // Фільтруємо порожні рядки
 
-      values.forEach((val) => {
+      values.forEach(val => {
         // Перевіряємо, чи значення з URL дійсно присутнє в списку доступних значень
         // (для поточної мови або обох, залежить від вашої вимоги до валідації)
         if (filterData.valuesuk.includes(val) || filterData.valuesru.includes(val)) {
@@ -104,15 +106,15 @@ const ProductFilter: React.FC<ProductFilterProps> = ({
       ? searchParams
           .get(filterParamName)!
           .split(',')
-          .map((val) => val.trim())
-          .filter((val) => val !== '')
+          .map(val => val.trim())
+          .filter(val => val !== '')
       : [];
 
     const isCurrentlySelected = currentSelectedValues.includes(value);
 
     if (isCurrentlySelected) {
       // Якщо значення вже вибрано, знімаємо вибір
-      currentSelectedValues = currentSelectedValues.filter((val) => val !== value);
+      currentSelectedValues = currentSelectedValues.filter(val => val !== value);
     } else {
       // Якщо значення не вибрано, додаємо його
       currentSelectedValues.push(value);
@@ -128,21 +130,21 @@ const ProductFilter: React.FC<ProductFilterProps> = ({
     if (brand)
       router.push(
         getLocalizedPath(
-          `/${lang}/brands/${brand}/1?${sortSearchParams(newSearchParams).toString()}`,
-          lang
-        )
+          `/${lang}/brands/${brand}${linia ? `/${linia}` : ''}/1?${sortSearchParams(newSearchParams).toString()}`,
+          lang,
+        ),
       );
     else
       router.push(
         getLocalizedPath(
           `${currentPathname}/1?${sortSearchParams(newSearchParams).toString()}`,
-          lang
-        )
+          lang,
+        ),
       );
   };
 
   const toggleDropdown = () => {
-    setIsDropdownOpen((prevState) => !prevState);
+    setIsDropdownOpen(prevState => !prevState);
     setOpen(nameOpen);
   };
   // Вибираємо список значень відповідно до поточної мови

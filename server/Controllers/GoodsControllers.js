@@ -32,9 +32,7 @@ const ImageToFullName = require('./ImageToFullName');
 const sequelizeWithDB = require('../db');
 
 function normalize(name) {
-  return name
-    .toLowerCase()
-    .replace(/-/g, ' ')
+  return name.toLowerCase().replace(/-/g, ' ');
 }
 class GoodsControllers {
   static GetMiniGoods = async (req, resp, next) => {
@@ -95,7 +93,6 @@ class GoodsControllers {
       return next(ErrorApi.badRequest(err));
     }
   };
-  
 
   static GetGoods = async (req, resp, next) => {
     try {
@@ -131,11 +128,10 @@ class GoodsControllers {
       let realNameBrendWithLang = '';
       let realDescriptionBrend = '';
       if (brendName) {
-
         const brendId = await Brends.findOne({
           where: {
-            url:brendName
-          }
+            url: brendName,
+          },
         });
         if (brendId) {
           realNameBrend = brendId.name;
@@ -154,12 +150,9 @@ class GoodsControllers {
       let subcategoryToRetun;
 
       // --- 1. Обробка булевих фільтрів ---
-      if (typeof isDiscount !== 'undefined')
-        goodsWhere.isDiscount = isDiscount === 'true';
-      if (typeof isBestseller !== 'undefined')
-        goodsWhere.isBestseller = isBestseller === 'true';
-      if (typeof isNovetly !== 'undefined')
-        goodsWhere.isNovetly = isNovetly === 'true';
+      if (typeof isDiscount !== 'undefined') goodsWhere.isDiscount = isDiscount === 'true';
+      if (typeof isBestseller !== 'undefined') goodsWhere.isBestseller = isBestseller === 'true';
+      if (typeof isNovetly !== 'undefined') goodsWhere.isNovetly = isNovetly === 'true';
       if (typeof isHit !== 'undefined') goodsWhere.isHit = isHit === 'true';
       if (typeof isFreeDelivery !== 'undefined')
         goodsWhere.isFreeDelivery = isFreeDelivery === 'true';
@@ -185,10 +178,10 @@ class GoodsControllers {
             let bestMatch = null;
             let minDistance = Infinity;
 
-            allCategories.forEach((cat) => {
+            allCategories.forEach(cat => {
               const distance = levenshtein.get(
                 cat.nameru.toLowerCase(),
-                nameUkrCategory.toLowerCase()
+                nameUkrCategory.toLowerCase(),
               );
               if (distance < minDistance) {
                 minDistance = distance;
@@ -221,10 +214,10 @@ class GoodsControllers {
             let bestMatch = null;
             let minDistance = Infinity;
 
-            allCategories.forEach((cat) => {
+            allCategories.forEach(cat => {
               const distance = levenshtein.get(
                 cat.nameru.toLowerCase(),
-                nameUkrSubcategory.toLowerCase()
+                nameUkrSubcategory.toLowerCase(),
               );
               if (distance < minDistance) {
                 minDistance = distance;
@@ -240,8 +233,8 @@ class GoodsControllers {
         } else {
           subcategoryIds = subcategory
             .split(',')
-            .map((id) => parseInt(id.trim()))
-            .filter((id) => !isNaN(id));
+            .map(id => parseInt(id.trim()))
+            .filter(id => !isNaN(id));
 
           if (subcategoryIds.length > 0) {
             goodsWhere.subcategoryId = { [Op.in]: subcategoryIds };
@@ -252,8 +245,8 @@ class GoodsControllers {
       if (brend) {
         const brendIds = brend
           .split(',')
-          .map((id) => parseInt(id.trim()))
-          .filter((id) => !isNaN(id));
+          .map(id => parseInt(id.trim()))
+          .filter(id => !isNaN(id));
         if (brendIds.length > 0) {
           goodsWhere.brendId = { [Op.in]: brendIds };
         }
@@ -272,8 +265,8 @@ class GoodsControllers {
       if (country) {
         const countryIds = country
           .split(',')
-          .map((id) => parseInt(id.trim()))
-          .filter((id) => !isNaN(id));
+          .map(id => parseInt(id.trim()))
+          .filter(id => !isNaN(id));
         if (countryIds.length > 0) {
           goodsWhere.countryMadeId = { [Op.in]: countryIds };
         }
@@ -283,8 +276,8 @@ class GoodsControllers {
       if (linia) {
         const liniaIds = linia
           .split(',')
-          .map((id) => parseInt(id.trim()))
-          .filter((id) => !isNaN(id));
+          .map(id => parseInt(id.trim()))
+          .filter(id => !isNaN(id));
         if (liniaIds.length > 0) {
           goodsWhere.liniaId = { [Op.in]: liniaIds };
         }
@@ -337,23 +330,20 @@ class GoodsControllers {
           const filterCategoryId = parseInt(key.replace('filter_', ''));
           const selectedValuesString = productFilterParams[key];
 
-          if (
-            !isNaN(filterCategoryId) &&
-            typeof selectedValuesString === 'string'
-          ) {
+          if (!isNaN(filterCategoryId) && typeof selectedValuesString === 'string') {
             const selectedValues = selectedValuesString
               .split(',')
-              .map((val) => val.trim())
-              .filter((val) => val !== '');
+              .map(val => val.trim())
+              .filter(val => val !== '');
 
             if (selectedValues.length > 0) {
-              const valueConditions = selectedValues.map((val) => ({
+              const valueConditions = selectedValues.map(val => ({
                 [Op.or]: [
                   sequelize.literal(
-                    `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueuk\`) > 0`
+                    `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueuk\`) > 0`,
                   ),
                   sequelize.literal(
-                    `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueru\`) > 0`
+                    `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueru\`) > 0`,
                   ),
                 ],
               }));
@@ -374,7 +364,7 @@ class GoodsControllers {
                 ],
                 raw: true,
                 group: ['goods.id'],
-              }).then((results) => results.map((item) => item.id));
+              }).then(results => results.map(item => item.id));
 
               goodIdsFromProductFilters.push(goodIdsPromise);
             }
@@ -386,8 +376,8 @@ class GoodsControllers {
       if (recognition) {
         const recognitionIds = recognition
           .split(',')
-          .map((id) => parseInt(id.trim()))
-          .filter((id) => !isNaN(id));
+          .map(id => parseInt(id.trim()))
+          .filter(id => !isNaN(id));
 
         if (recognitionIds.length > 0) {
           const recognitionIdsPromise = Goods.findAll({
@@ -402,41 +392,32 @@ class GoodsControllers {
             ],
             raw: true,
             group: ['goods.id'],
-          }).then((results) => results.map((item) => item.id));
+          }).then(results => results.map(item => item.id));
 
           goodIdsFromProductFilters.push(recognitionIdsPromise);
         }
       }
 
-      const resolvedGoodIdsArrays = await Promise.all(
-        goodIdsFromProductFilters
-      );
+      const resolvedGoodIdsArrays = await Promise.all(goodIdsFromProductFilters);
 
       let finalGoodIds = null;
       if (resolvedGoodIdsArrays.length > 0) {
-        finalGoodIds = resolvedGoodIdsArrays.reduce(
-          (intersectionSet, currentArray) => {
-            if (intersectionSet === null) {
-              return new Set(currentArray);
+        finalGoodIds = resolvedGoodIdsArrays.reduce((intersectionSet, currentArray) => {
+          if (intersectionSet === null) {
+            return new Set(currentArray);
+          }
+          const newIntersection = new Set();
+          currentArray.forEach(id => {
+            if (intersectionSet.has(id)) {
+              newIntersection.add(id);
             }
-            const newIntersection = new Set();
-            currentArray.forEach((id) => {
-              if (intersectionSet.has(id)) {
-                newIntersection.add(id);
-              }
-            });
-            return newIntersection;
-          },
-          null
-        );
+          });
+          return newIntersection;
+        }, null);
 
         if (finalGoodIds && finalGoodIds.size > 0) {
           goodsWhere.id = { [Op.in]: Array.from(finalGoodIds) };
-        } else if (
-          finalGoodIds &&
-          finalGoodIds.size === 0 &&
-          resolvedGoodIdsArrays.length > 0
-        ) {
+        } else if (finalGoodIds && finalGoodIds.size === 0 && resolvedGoodIdsArrays.length > 0) {
           goodsWhere.id = { [Op.in]: [] };
         }
       }
@@ -445,9 +426,7 @@ class GoodsControllers {
         ['sort', 'ASC'],
       ];
       if (sort && sort.startsWith('price')) {
-        volumesSort = [
-          ['priceWithDiscount', sort == 'price_asc' ? 'asc' : 'desc'],
-        ];
+        volumesSort = [['priceWithDiscount', sort == 'price_asc' ? 'asc' : 'desc']];
       }
 
       // --- 6. Формуємо includeOptions для основного запиту ---
@@ -572,7 +551,7 @@ class GoodsControllers {
       const filters = {};
 
       // Оновлена функція-хелпер для отримання унікальних ID пов'язаних моделей
-      const getDistinctRelatedIds = async (foreignKey) => {
+      const getDistinctRelatedIds = async foreignKey => {
         const tempGoodsWhere = { ...goodsWhere };
         delete tempGoodsWhere[foreignKey]; // Видаляємо поточний фільтр
 
@@ -582,22 +561,19 @@ class GoodsControllers {
           if (key.startsWith('filter_')) {
             const filterCategoryId = parseInt(key.replace('filter_', ''));
             const selectedValuesString = productFilterParams[key];
-            if (
-              !isNaN(filterCategoryId) &&
-              typeof selectedValuesString === 'string'
-            ) {
+            if (!isNaN(filterCategoryId) && typeof selectedValuesString === 'string') {
               const selectedValues = selectedValuesString
                 .split(',')
-                .map((val) => val.trim())
-                .filter((val) => val !== '');
+                .map(val => val.trim())
+                .filter(val => val !== '');
               if (selectedValues.length > 0) {
-                const valueConditions = selectedValues.map((val) => ({
+                const valueConditions = selectedValues.map(val => ({
                   [Op.or]: [
                     sequelize.literal(
-                      `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueuk\`) > 0`
+                      `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueuk\`) > 0`,
                     ),
                     sequelize.literal(
-                      `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueru\`) > 0`
+                      `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueru\`) > 0`,
                     ),
                   ],
                 }));
@@ -619,7 +595,7 @@ class GoodsControllers {
                     raw: true,
                     group: ['goods.id'],
                     attributes,
-                  }).then((results) => results.map((item) => item.id))
+                  }).then(results => results.map(item => item.id)),
                 );
               }
             }
@@ -629,8 +605,8 @@ class GoodsControllers {
         if (recognition) {
           const recognitionIds = recognition
             .split(',')
-            .map((id) => parseInt(id.trim()))
-            .filter((id) => !isNaN(id));
+            .map(id => parseInt(id.trim()))
+            .filter(id => !isNaN(id));
           if (recognitionIds.length > 0) {
             tempGoodIdsFromProductFilters.push(
               Goods.findAll({
@@ -645,17 +621,13 @@ class GoodsControllers {
                 ],
                 raw: true,
                 group: ['goods.id'],
-              }).then((results) => results.map((item) => item.id))
+              }).then(results => results.map(item => item.id)),
             );
           }
         }
 
-        const tempResolvedGoodIdsArrays = await Promise.all(
-          tempGoodIdsFromProductFilters
-        );
-        const filteredTempGoodIdsArrays = tempResolvedGoodIdsArrays.filter(
-          (arr) => arr !== null
-        );
+        const tempResolvedGoodIdsArrays = await Promise.all(tempGoodIdsFromProductFilters);
+        const filteredTempGoodIdsArrays = tempResolvedGoodIdsArrays.filter(arr => arr !== null);
 
         let goodIdsForAvailableAttributes = null;
         if (filteredTempGoodIdsArrays.length > 0) {
@@ -663,35 +635,27 @@ class GoodsControllers {
             (intersectionSet, currentArray) => {
               if (intersectionSet === null) return new Set(currentArray);
               const newIntersection = new Set();
-              currentArray.forEach((id) => {
+              currentArray.forEach(id => {
                 if (intersectionSet.has(id)) {
                   newIntersection.add(id);
                 }
               });
               return newIntersection;
             },
-            null
+            null,
           );
         } else if (
-          Object.keys(productFilterParams).some((k) =>
-            k.startsWith('filter_')
-          ) ||
+          Object.keys(productFilterParams).some(k => k.startsWith('filter_')) ||
           recognition
         ) {
           goodIdsForAvailableAttributes = new Set();
         }
 
-        if (
-          goodIdsForAvailableAttributes !== null &&
-          goodIdsForAvailableAttributes.size > 0
-        ) {
+        if (goodIdsForAvailableAttributes !== null && goodIdsForAvailableAttributes.size > 0) {
           tempGoodsWhere.id = {
             [Op.in]: Array.from(goodIdsForAvailableAttributes),
           };
-        } else if (
-          goodIdsForAvailableAttributes &&
-          goodIdsForAvailableAttributes.size === 0
-        ) {
+        } else if (goodIdsForAvailableAttributes && goodIdsForAvailableAttributes.size === 0) {
           tempGoodsWhere.id = { [Op.in]: [] };
         }
 
@@ -720,9 +684,7 @@ class GoodsControllers {
           distinct: true,
         });
 
-        return distinctResults
-          .map((item) => item[foreignKey])
-          .filter((id) => id !== null);
+        return distinctResults.map(item => item[foreignKey]).filter(id => id !== null);
       };
 
       // --- Доступні Категорії АБО Підкатегорії ---
@@ -794,22 +756,19 @@ class GoodsControllers {
           if (key.startsWith('filter_')) {
             const filterCategoryId = parseInt(key.replace('filter_', ''));
             const selectedValuesString = productFilterParams[key];
-            if (
-              !isNaN(filterCategoryId) &&
-              typeof selectedValuesString === 'string'
-            ) {
+            if (!isNaN(filterCategoryId) && typeof selectedValuesString === 'string') {
               const selectedValues = selectedValuesString
                 .split(',')
-                .map((val) => val.trim())
-                .filter((val) => val !== '');
+                .map(val => val.trim())
+                .filter(val => val !== '');
               if (selectedValues.length > 0) {
-                const valueConditions = selectedValues.map((val) => ({
+                const valueConditions = selectedValues.map(val => ({
                   [Op.or]: [
                     sequelize.literal(
-                      `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueuk\`) > 0`
+                      `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueuk\`) > 0`,
                     ),
                     sequelize.literal(
-                      `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueru\`) > 0`
+                      `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueru\`) > 0`,
                     ),
                   ],
                 }));
@@ -830,19 +789,15 @@ class GoodsControllers {
                     ],
                     raw: true,
                     group: ['goods.id'],
-                  }).then((results) => results.map((item) => item.id))
+                  }).then(results => results.map(item => item.id)),
                 );
               }
             }
           }
         }
 
-        const tempResolvedGoodIdsArrays = await Promise.all(
-          tempGoodIdsFromAllFilters
-        );
-        const filteredTempGoodIdsArrays = tempResolvedGoodIdsArrays.filter(
-          (arr) => arr !== null
-        );
+        const tempResolvedGoodIdsArrays = await Promise.all(tempGoodIdsFromAllFilters);
+        const filteredTempGoodIdsArrays = tempResolvedGoodIdsArrays.filter(arr => arr !== null);
 
         let goodIdsForAvailableAttributes = null;
         if (filteredTempGoodIdsArrays.length > 0) {
@@ -850,32 +805,24 @@ class GoodsControllers {
             (intersectionSet, currentArray) => {
               if (intersectionSet === null) return new Set(currentArray);
               const newIntersection = new Set();
-              currentArray.forEach((id) => {
+              currentArray.forEach(id => {
                 if (intersectionSet.has(id)) {
                   newIntersection.add(id);
                 }
               });
               return newIntersection;
             },
-            null
+            null,
           );
-        } else if (
-          Object.keys(productFilterParams).some((k) => k.startsWith('filter_'))
-        ) {
+        } else if (Object.keys(productFilterParams).some(k => k.startsWith('filter_'))) {
           goodIdsForAvailableAttributes = new Set();
         }
 
-        if (
-          goodIdsForAvailableAttributes !== null &&
-          goodIdsForAvailableAttributes.size > 0
-        ) {
+        if (goodIdsForAvailableAttributes !== null && goodIdsForAvailableAttributes.size > 0) {
           tempGoodsWhere.id = {
             [Op.in]: Array.from(goodIdsForAvailableAttributes),
           };
-        } else if (
-          goodIdsForAvailableAttributes &&
-          goodIdsForAvailableAttributes.size === 0
-        ) {
+        } else if (goodIdsForAvailableAttributes && goodIdsForAvailableAttributes.size === 0) {
           tempGoodsWhere.id = { [Op.in]: [] };
         }
 
@@ -891,10 +838,7 @@ class GoodsControllers {
                 {
                   model: Volume,
                   as: 'volumes',
-                  where:
-                    Object.keys(volumeWhere).length > 0
-                      ? volumeWhere
-                      : undefined,
+                  where: Object.keys(volumeWhere).length > 0 ? volumeWhere : undefined,
                   required: Object.keys(volumeWhere).length > 0,
                   attributes: [],
                 },
@@ -905,9 +849,7 @@ class GoodsControllers {
           raw: true,
         });
 
-        return recognitionResults
-          .map((item) => item.recognitionId)
-          .filter((id) => id !== null);
+        return recognitionResults.map(item => item.recognitionId).filter(id => id !== null);
       };
 
       const recognitionIds = await getDistinctRecognitionIds();
@@ -925,14 +867,8 @@ class GoodsControllers {
       const tempGoodsWhereForPriceRange = { ...goodsWhere };
       const priceRangeResult = await Volume.findOne({
         attributes: [
-          [
-            sequelize.fn('MIN', sequelize.col('volume.priceWithDiscount')),
-            'minAvailablePrice',
-          ],
-          [
-            sequelize.fn('MAX', sequelize.col('volume.priceWithDiscount')),
-            'maxAvailablePrice',
-          ],
+          [sequelize.fn('MIN', sequelize.col('volume.priceWithDiscount')), 'minAvailablePrice'],
+          [sequelize.fn('MAX', sequelize.col('volume.priceWithDiscount')), 'maxAvailablePrice'],
         ],
         include: [
           {
@@ -955,15 +891,9 @@ class GoodsControllers {
           ? parseFloat(priceRangeResult.maxAvailablePrice)
           : null;
 
-      if (
-        filters.minAvailablePrice === null ||
-        isNaN(filters.minAvailablePrice)
-      )
+      if (filters.minAvailablePrice === null || isNaN(filters.minAvailablePrice))
         filters.minAvailablePrice = 0;
-      if (
-        filters.maxAvailablePrice === null ||
-        isNaN(filters.maxAvailablePrice)
-      )
+      if (filters.maxAvailablePrice === null || isNaN(filters.maxAvailablePrice))
         filters.maxAvailablePrice = 0;
 
       // --- Отримання доступних фільтрів за атрибутами товару ---
@@ -988,22 +918,19 @@ class GoodsControllers {
               const currentFilterId = parseInt(key.replace('filter_', ''));
               if (currentFilterId !== filterCat.id) {
                 const selectedValuesString = productFilterParams[key];
-                if (
-                  !isNaN(currentFilterId) &&
-                  typeof selectedValuesString === 'string'
-                ) {
+                if (!isNaN(currentFilterId) && typeof selectedValuesString === 'string') {
                   const selectedValues = selectedValuesString
                     .split(',')
-                    .map((val) => val.trim())
-                    .filter((val) => val !== '');
+                    .map(val => val.trim())
+                    .filter(val => val !== '');
                   if (selectedValues.length > 0) {
-                    const valueConditions = selectedValues.map((val) => ({
+                    const valueConditions = selectedValues.map(val => ({
                       [Op.or]: [
                         sequelize.literal(
-                          `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueuk\`) > 0`
+                          `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueuk\`) > 0`,
                         ),
                         sequelize.literal(
-                          `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueru\`) > 0`
+                          `FIND_IN_SET('${val}', \`productCategoryFilters\`.\`valueru\`) > 0`,
                         ),
                       ],
                     }));
@@ -1024,7 +951,7 @@ class GoodsControllers {
                         ],
                         raw: true,
                         group: ['goods.id'],
-                      }).then((results) => results.map((item) => item.id))
+                      }).then(results => results.map(item => item.id)),
                     );
                   }
                 }
@@ -1034,8 +961,8 @@ class GoodsControllers {
           if (recognition) {
             const recognitionIds = recognition
               .split(',')
-              .map((id) => parseInt(id.trim()))
-              .filter((id) => !isNaN(id));
+              .map(id => parseInt(id.trim()))
+              .filter(id => !isNaN(id));
             if (recognitionIds.length > 0) {
               tempGoodIdsPromises.push(
                 Goods.findAll({
@@ -1050,36 +977,31 @@ class GoodsControllers {
                   ],
                   raw: true,
                   group: ['goods.id'],
-                }).then((results) => results.map((item) => item.id))
+                }).then(results => results.map(item => item.id)),
               );
             }
           }
 
-          const tempResolvedGoodIdsArrays =
-            await Promise.all(tempGoodIdsPromises);
-          const filteredTempGoodIdsArrays = tempResolvedGoodIdsArrays.filter(
-            (arr) => arr !== null
-          );
+          const tempResolvedGoodIdsArrays = await Promise.all(tempGoodIdsPromises);
+          const filteredTempGoodIdsArrays = tempResolvedGoodIdsArrays.filter(arr => arr !== null);
 
           if (filteredTempGoodIdsArrays.length > 0) {
             goodIdsForAvailableAttributes = filteredTempGoodIdsArrays.reduce(
               (intersectionSet, currentArray) => {
                 if (intersectionSet === null) return new Set(currentArray);
                 const newIntersection = new Set();
-                currentArray.forEach((id) => {
+                currentArray.forEach(id => {
                   if (intersectionSet.has(id)) {
                     newIntersection.add(id);
                   }
                 });
                 return newIntersection;
               },
-              null
+              null,
             );
           } else if (
             Object.keys(productFilterParams).some(
-              (k) =>
-                k.startsWith('filter_') &&
-                parseInt(k.replace('filter_', '')) !== filterCat.id
+              k => k.startsWith('filter_') && parseInt(k.replace('filter_', '')) !== filterCat.id,
             ) ||
             recognition
           ) {
@@ -1129,37 +1051,36 @@ class GoodsControllers {
           const uniqueValuesRu = new Set();
 
           const currentFilterParamName = `filter_${filterCat.id}`;
-          const selectedValuesStringForThisFilter =
-            productFilterParams[currentFilterParamName];
+          const selectedValuesStringForThisFilter = productFilterParams[currentFilterParamName];
           if (typeof selectedValuesStringForThisFilter === 'string') {
             const selectedValues = selectedValuesStringForThisFilter
               .split(',')
-              .map((val) => val.trim())
-              .filter((val) => val !== '');
-            selectedValues.forEach((val) => {
+              .map(val => val.trim())
+              .filter(val => val !== '');
+            selectedValues.forEach(val => {
               uniqueValuesUk.add(val);
               uniqueValuesRu.add(val);
             });
           }
 
-          productFilterValues.forEach((item) => {
+          productFilterValues.forEach(item => {
             if (item['productCategoryFilters.valueuk']) {
               item['productCategoryFilters.valueuk']
                 .split(',')
-                .forEach((val) => uniqueValuesUk.add(val.trim()));
+                .forEach(val => uniqueValuesUk.add(val.trim()));
             }
             if (item['productCategoryFilters.valueru']) {
               item['productCategoryFilters.valueru']
                 .split(',')
-                .forEach((val) => uniqueValuesRu.add(val.trim()));
+                .forEach(val => uniqueValuesRu.add(val.trim()));
             }
           });
 
           const sortedValuesUk = Array.from(uniqueValuesUk).sort((a, b) =>
-            a.localeCompare(b, 'uk')
+            a.localeCompare(b, 'uk'),
           );
           const sortedValuesRu = Array.from(uniqueValuesRu).sort((a, b) =>
-            a.localeCompare(b, 'ru')
+            a.localeCompare(b, 'ru'),
           );
 
           if (sortedValuesUk.length > 0) {
@@ -1183,7 +1104,7 @@ class GoodsControllers {
         const langToRemove = delLeng;
         const visited = new WeakSet(); // Використовуємо WeakSet для ефективного відстеження об'єктів
 
-        const cleanObject = (data) => {
+        const cleanObject = data => {
           if (!data || typeof data !== 'object' || visited.has(data)) {
             // Якщо data не є об'єктом, вже відвідано або є null, виходимо
             return;
@@ -1193,7 +1114,7 @@ class GoodsControllers {
 
           // Якщо це масив, перебираємо його елементи
           if (Array.isArray(data)) {
-            data.forEach((item) => cleanObject(item));
+            data.forEach(item => cleanObject(item));
           }
           // Якщо це об'єкт, перебираємо його властивості
           else {
@@ -1206,7 +1127,7 @@ class GoodsControllers {
             }
 
             // Рекурсивно перевіряємо вкладені об'єкти
-            Object.values(data).forEach((value) => {
+            Object.values(data).forEach(value => {
               cleanObject(value);
             });
           }
@@ -1222,11 +1143,7 @@ class GoodsControllers {
         if (delLeng == 'ru' && isLeaveCategoryAndSubcategory) {
           filters.categories = JSON.parse(selectCategoriesInFilters);
         }
-        if (
-          selectSubcategoryInFilters &&
-          delLeng == 'ru' &&
-          isLeaveCategoryAndSubcategory
-        ) {
+        if (selectSubcategoryInFilters && delLeng == 'ru' && isLeaveCategoryAndSubcategory) {
           filters.subcategories = JSON.parse(selectSubcategoryInFilters);
         }
       }
@@ -1261,9 +1178,7 @@ class GoodsControllers {
     } catch (err) {
       console.error('Помилка в GoodsController.GetGoods:', err);
       return next(
-        ErrorApi.badRequest(
-          err.message || 'Невідома помилка під час отримання товарів.'
-        )
+        ErrorApi.badRequest(err.message || 'Невідома помилка під час отримання товарів.'),
       );
     }
   };
@@ -1304,7 +1219,7 @@ class GoodsControllers {
 
       const res = await Recognition.update(
         { nameuk, nameru, categoryId: parseInt(categoryId) },
-        { where: { id: parseInt(id) } }
+        { where: { id: parseInt(id) } },
       );
       return resp.json(res);
     } catch (err) {
@@ -1460,7 +1375,7 @@ class GoodsControllers {
         return next(ErrorApi.notFound('Good not found for the given volume'));
       }
 
-      const indexVolume = good.volumes.findIndex((x) => x.url == idVolume);
+      const indexVolume = good.volumes.findIndex(x => x.url == idVolume);
 
       // 3. Визначаємо, звідки вибирати схожі товари
       let whereSimilar = { isShow: true, id: { [Op.ne]: currentGoodId } };
@@ -1526,7 +1441,7 @@ class GoodsControllers {
 
       // Ви можете також відфільтрувати randomGoods, якщо вони повернули більше одного об'єму для кожного, і вам потрібен тільки один.
       // Наприклад, взяти перший доступний об'єм для відображення:
-      const simplifiedRandomGoods = randomGoods.map((rg) => ({
+      const simplifiedRandomGoods = randomGoods.map(rg => ({
         ...rg.toJSON(), // Перетворюємо в звичайний JS об'єкт
         // Якщо потрібно тільки один об'єм для randomGoods:
         volume: rg.volumes && rg.volumes.length > 0 ? rg.volumes[0].toJSON() : null,
@@ -1558,20 +1473,20 @@ class GoodsControllers {
       if (reviewsFromDB.length > 0) {
         // Розрахунок середнього рейтингу
         const sum = reviewsFromDB.reduce((acc, r) => acc + (r.rating || 0), 0);
-        const countWithRating = reviewsFromDB.filter((r) => r.rating !== null).length;
+        const countWithRating = reviewsFromDB.filter(r => r.rating !== null).length;
         reviews.avarge = countWithRating ? (sum / countWithRating).toFixed(2) : null;
 
         // Якщо буде логіка для зображень — тут можна рахувати
         reviews.countImgs = 0;
 
         // Відформатований список відгуків
-        reviews.listReviews = reviewsFromDB.map((r) => ({
+        reviews.listReviews = reviewsFromDB.map(r => ({
           id: r.id,
           name: r.nameUser,
           description: r.description,
           countStar: r.rating,
           date: r.createdAt, // або форматуй, якщо треба
-          child: r.Replies.map((j) => ({
+          child: r.Replies.map(j => ({
             id: j.id,
             name: j.nameUser,
             description: j.description,
@@ -1770,7 +1685,7 @@ class GoodsControllers {
       });
 
       if (volumesNoPhoto.length > 0) {
-        const idsToDelete = volumesNoPhoto.map((v) => v.id);
+        const idsToDelete = volumesNoPhoto.map(v => v.id);
         console.log('Видаляю об’єми без фото:', idsToDelete);
 
         await Volume.destroy({
@@ -1790,7 +1705,7 @@ class GoodsControllers {
       });
 
       if (goodsNoVolume.length > 0) {
-        const idsToDeleteGoods = goodsNoVolume.map((g) => g.id);
+        const idsToDeleteGoods = goodsNoVolume.map(g => g.id);
         console.log('Видаляю товари без об’ємів:', idsToDeleteGoods);
 
         await Goods.destroy({
@@ -1926,8 +1841,8 @@ class GoodsControllers {
       // Обробка файлів
       if (files) {
         const imageFiles = Object.keys(files)
-          .filter((key) => key.startsWith('imgs['))
-          .map((key) => files[key]);
+          .filter(key => key.startsWith('imgs['))
+          .map(key => files[key]);
         const videoFile = files.video;
 
         // Зберігаємо нове відео, якщо є
@@ -1988,7 +1903,7 @@ class GoodsControllers {
           if (images && Array.isArray(images)) {
             for (const imgIndex of images) {
               const imgFile = req.files?.[`imgs[${index}][${imgIndex}]`];
-              const volInfo = volumeInfo.find((x) => x.index == imgIndex);
+              const volInfo = volumeInfo.find(x => x.index == imgIndex);
 
               if (imgFile) {
                 const fileName = uuidv4() + path.extname(imgFile.name);
@@ -2086,7 +2001,7 @@ class GoodsControllers {
         url,
         nameTypeuk,
         nameTyperu,
-        video
+        video,
       } = req.body;
 
       if (!id || !nameuk || !nameru || !brendId || !categoryId || !countryMadeId) {
@@ -2156,7 +2071,7 @@ class GoodsControllers {
         nameTyperu,
         product_type_uk: product_type_uk || null,
         product_type_ru: product_type_ru || null,
-        video
+        video,
       });
 
       const { files } = req;
@@ -2169,8 +2084,8 @@ class GoodsControllers {
       // Обробка файлів
       if (files) {
         const imageFiles = Object.keys(files)
-          .filter((key) => key.startsWith('imgs['))
-          .map((key) => files[key]);
+          .filter(key => key.startsWith('imgs['))
+          .map(key => files[key]);
         const videoFile = files.video;
 
         // Зберігаємо нове відео, якщо є
@@ -2256,7 +2171,7 @@ class GoodsControllers {
             if (images && Array.isArray(images)) {
               for (const imgIndex of images) {
                 const imgFile = req.files?.[`imgs[${index}][${imgIndex}]`];
-                const volInfo = volumeInfo.find((x) => x.index == imgIndex);
+                const volInfo = volumeInfo.find(x => x.index == imgIndex);
 
                 if (imgFile) {
                   const fileName = uuidv4() + path.extname(imgFile.name);
@@ -2306,7 +2221,7 @@ class GoodsControllers {
             if (images && Array.isArray(images)) {
               for (const imgIndex of images) {
                 const imgFile = req.files?.[`imgs[${index}][${imgIndex}]`];
-                const volInfo = volumeInfo.find((x) => x.index == imgIndex);
+                const volInfo = volumeInfo.find(x => x.index == imgIndex);
 
                 if (imgFile) {
                   const fileName = uuidv4() + path.extname(imgFile.name);
@@ -2394,7 +2309,7 @@ class GoodsControllers {
         {
           where: { id: good.id },
           silent: true,
-        }
+        },
       );
 
       // 2. Додати запис у таблицю статистики
@@ -2408,7 +2323,6 @@ class GoodsControllers {
     }
   };
 
-  
   static GetView = async (req, resp, next) => {
     try {
       let {
@@ -2527,7 +2441,7 @@ class GoodsControllers {
       LIMIT ${limit}
       OFFSET ${offset}
       `,
-        { type: QueryTypes.SELECT }
+        { type: QueryTypes.SELECT },
       );
 
       const total = await sequelizeWithDB.query(
@@ -2536,7 +2450,7 @@ class GoodsControllers {
       FROM goods g
       ${where}
       `,
-        { type: QueryTypes.SELECT }
+        { type: QueryTypes.SELECT },
       );
 
       const totalCount = total[0].count;
@@ -2561,7 +2475,7 @@ class GoodsControllers {
 
       // 1. Отримати всі volume товару
       const volumes = await Volume.findAll({ where: { goodId: goodId } });
-      const volumeIds = volumes.map((v) => v.id);
+      const volumeIds = volumes.map(v => v.id);
 
       // 2. Видалити зображення, привʼязані до volume
       await Img.destroy({ where: { volumeId: volumeIds } });
@@ -2590,7 +2504,7 @@ class GoodsControllers {
         const volumes = await Volume.findAll({
           where: { goodId },
         });
-        const volumeIds = volumes.map((v) => v.id);
+        const volumeIds = volumes.map(v => v.id);
 
         // 2. Видалити зображення, привʼязані до volume
         if (volumeIds.length > 0) {
@@ -2672,7 +2586,7 @@ class GoodsControllers {
         // 'distinct: true' гарантує, що кожна категорія буде унікальною
         distinct: true,
       });
-      let categoryAndCountPages = categories.map((x) => ({
+      let categoryAndCountPages = categories.map(x => ({
         url: UkrToEng(x.nameru),
         countPages: Math.ceil(x.goods.length / 20),
       }));
@@ -2703,7 +2617,7 @@ class GoodsControllers {
         distinct: true,
       });
 
-      let categoryAndCountPages = subcategory.map((x) => ({
+      let categoryAndCountPages = subcategory.map(x => ({
         url: `${UkrToEng(x.category.nameru)}/${UkrToEng(x.nameru)}`,
         countPages: Math.ceil(x.goods.length / 20),
       }));
@@ -2715,7 +2629,7 @@ class GoodsControllers {
   static GetBrendsForSitemap = async (req, resp, next) => {
     try {
       const brends = await Brends.findAll({
-        attributes: ['name','url'],
+        attributes: ['name', 'url'],
         // Використовуємо 'include' для об'єднання з таблицею товарів
         include: [
           {
@@ -2732,7 +2646,7 @@ class GoodsControllers {
         // 'distinct: true' гарантує, що кожна категорія буде унікальною
         distinct: true,
       });
-      let brendSiteMap = brends.map((x) => ({
+      let brendSiteMap = brends.map(x => ({
         url: x.url,
         countPages: Math.ceil(x.goods.length / 20),
       }));
@@ -2770,7 +2684,7 @@ class GoodsControllers {
           },
         ],
       });
-      const res = goods.map((x) => x.volumes[0].url);
+      const res = goods.map(x => x.volumes[0].url);
       return resp.json(res);
     } catch (err) {
       return next(ErrorApi.badRequest(err));
@@ -2797,10 +2711,10 @@ class GoodsControllers {
           },
         ],
       });
-      const res = goods.map((x) => ({
+      const res = goods.map(x => ({
         url: x.volumes[0].url,
         // flatMap пройде по volumes і "склеїть" усі масиви imgs в один рівень
-        img: x.volumes.flatMap((j) => j.imgs),
+        img: x.volumes.flatMap(j => j.imgs),
         nameuk: x.nameuk,
         nameru: x.nameru,
       }));
@@ -2809,7 +2723,7 @@ class GoodsControllers {
       return next(ErrorApi.badRequest(err));
     }
   };
-static EditLine = async (req, resp, next) => {
+  static EditLine = async (req, resp, next) => {
     try {
       const { idLine } = req.params;
       const { newName } = req.body;
@@ -2849,7 +2763,7 @@ static EditLine = async (req, resp, next) => {
       return next(ErrorApi.badRequest(err));
     }
   };
-  
+
   static SetDiscount = async (req, res, next) => {
     try {
       let { discount, selectGoods } = req.body;
@@ -2869,9 +2783,7 @@ static EditLine = async (req, resp, next) => {
       }
 
       // очищаємо і переводимо в числа
-      const goodsIds = selectGoods
-        .map((id) => Number(id))
-        .filter((id) => !Number.isNaN(id));
+      const goodsIds = selectGoods.map(id => Number(id)).filter(id => !Number.isNaN(id));
 
       if (!goodsIds.length) {
         return res.status(400).json({
@@ -2884,9 +2796,7 @@ static EditLine = async (req, resp, next) => {
         {
           discount,
 
-          priceWithDiscount: Sequelize.literal(
-            `ROUND(price - (price * ${discount} / 100), 0)`
-          ),
+          priceWithDiscount: Sequelize.literal(`ROUND(price - (price * ${discount} / 100), 0)`),
         },
         {
           where: {
@@ -2894,7 +2804,7 @@ static EditLine = async (req, resp, next) => {
               [Op.in]: goodsIds,
             },
           },
-        }
+        },
       );
 
       return res.json({
@@ -2928,9 +2838,7 @@ static EditLine = async (req, resp, next) => {
         });
       }
 
-      const goodsIds = selectGoods
-        .map((id) => Number(id))
-        .filter((id) => !Number.isNaN(id));
+      const goodsIds = selectGoods.map(id => Number(id)).filter(id => !Number.isNaN(id));
 
       if (!goodsIds.length) {
         return res.status(400).json({
@@ -2968,7 +2876,7 @@ static EditLine = async (req, resp, next) => {
               [Op.in]: goodsIds,
             },
           },
-        }
+        },
       );
 
       return res.json({
@@ -3001,9 +2909,7 @@ static EditLine = async (req, resp, next) => {
         });
       }
 
-      const goodsIds = selectGoods
-        .map((id) => Number(id))
-        .filter((id) => !Number.isNaN(id));
+      const goodsIds = selectGoods.map(id => Number(id)).filter(id => !Number.isNaN(id));
 
       if (!goodsIds.length) {
         return res.status(400).json({
@@ -3035,7 +2941,7 @@ static EditLine = async (req, resp, next) => {
               [Op.in]: goodsIds,
             },
           },
-        }
+        },
       );
 
       return res.json({
@@ -3045,7 +2951,144 @@ static EditLine = async (req, resp, next) => {
     } catch (err) {
       return next(ErrorApi.badRequest(err));
     }
- }
+  };
+  // Express Route Handler
+  static GetCategoryBrendForSitemap = async (req, res, next) => {
+    try {
+      // Отримуємо унікальні пароди (categoryId + brendId), які мають активні товари
+      const rawData = await Goods.findAll({
+        attributes: ['categoryId', 'brendId'],
+        where: { isShow: true },
+        group: ['categoryId', 'brendId'],
+        include: [
+          { model: Category, as: 'category', attributes: ['nameru'] },
+          { model: Brends, as: 'brend', attributes: ['url', 'name'] },
+        ],
+      });
+
+      const result = [];
+      const baseUrl = process.env.FRONTEND_URL; // e.g. https://baylap.com.ua
+
+      for (const item of rawData) {
+        if (!item.category || !item.brend) continue;
+
+        const catSlug = UkrToEng(item.category.nameru);
+        const brandSlug = item.brend.url || item.brend.name.toLowerCase().replace(/\s+/g, '-');
+
+        // Формуємо відносний шлях для ЧПУ SEO сторінки
+        const path = `/goods/${catSlug}/brand-${brandSlug}/1`;
+
+        // Українська версія
+        result.push({
+          url: `${baseUrl}${path}`,
+          lastModified: new Date().toISOString(),
+        });
+
+        // Російська версія
+        result.push({
+          url: `${baseUrl}/ru${path}`,
+          lastModified: new Date().toISOString(),
+        });
+      }
+      return res.json(result);
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
+    }
+  };
+  static GetSubcategoryBrendForSitemap = async (req, res, next) => {
+    try {
+      const rawData = await Goods.findAll({
+        attributes: ['categoryId', 'subcategoryId', 'brendId'],
+        where: { isShow: true },
+        group: ['categoryId', 'subcategoryId', 'brendId'],
+        include: [
+          { model: Category, as: 'category', attributes: ['nameru'] },
+          { model: Subcategory, as: 'subcategory', attributes: ['nameru'] },
+          { model: Brends, as: 'brend', attributes: ['url', 'name'] },
+        ],
+      });
+
+      const result = [];
+      const baseUrl = process.env.FRONTEND_URL;
+
+      for (const item of rawData) {
+        if (!item.category || !item.subcategory || !item.brend) continue;
+
+        const catSlug = UkrToEng(item.category.nameru);
+        const subcatSlug = UkrToEng(item.subcategory.nameru);
+        const brandSlug = item.brend.url || item.brend.name.toLowerCase().replace(/\s+/g, '-');
+
+        const path = `/goods/${catSlug}/${subcatSlug}/brand-${brandSlug}/1`;
+
+        // Українська версія
+        result.push({
+          url: `${baseUrl}${path}`,
+          lastModified: new Date().toISOString(),
+        });
+
+        // Російська версія
+        result.push({
+          url: `${baseUrl}/ru${path}`,
+          lastModified: new Date().toISOString(),
+        });
+      }
+
+      return res.json(result);
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
+    }
+  };
+  static GetBrendLinasForSitemap = async (req, res, next) => {
+    try {
+      const rawData = await Goods.findAll({
+        attributes: ['brendId', 'liniaId'],
+        where: { isShow: true },
+        group: ['brendId', 'liniaId'],
+        include: [
+          { model: Brends, as: 'brend', attributes: ['url', 'name'] },
+          { model: Linia, as: 'linium', attributes: ['name'] },
+        ],
+      });
+
+      const result = [];
+      const baseUrl = process.env.FRONTEND_URL;
+
+      const toUrlSlug = (str = '') =>
+        str
+          .toString()
+          .trim()
+          .toLowerCase()
+          .replace(/&/g, '-and-')
+          .replace(/[^a-z0-9а-яіїєґ]+/gi, '-')
+          .replace(/^-+|-+$/g, '');
+
+      for (const item of rawData) {
+        if (!item.brend || !item.linium) continue;
+
+        const brandSlug = item.brend.url || toUrlSlug(item.brend.name);
+        const liniaSlug = toUrlSlug(item.linium.name);
+
+        const path = `/brands/${brandSlug}/${liniaSlug}/1`;
+
+        // Українська версія
+        result.push({
+          url: `${baseUrl}${path}`,
+          lastModified: new Date().toISOString(),
+        });
+
+        // Російська версія
+        result.push({
+          url: `${baseUrl}/ru${path}`,
+          lastModified: new Date().toISOString(),
+        });
+      }
+
+      return res.json(result);
+    } catch (error) {
+      console.log(423423, error);
+      return res.status(500).json({ message: error.message });
+    }
+  };
 }
 
 module.exports = GoodsControllers;

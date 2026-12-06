@@ -21,6 +21,7 @@ type Props = {
   open: string;
   setOpen: any;
   isMob: boolean;
+  linia?: string;
 };
 
 const PriceSelector = ({
@@ -33,6 +34,7 @@ const PriceSelector = ({
   open,
   setOpen,
   isMob,
+  linia,
 }: Props) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -116,21 +118,21 @@ const PriceSelector = ({
       if (brand)
         router.push(
           getLocalizedPath(
-            `/${lang}/brands/${brand}/1?${sortSearchParams(newSearchParams).toString()}`,
-            lang
+            `/${lang}/brands/${brand}${linia ? `/${linia}` : ''}/1?${sortSearchParams(newSearchParams).toString()}`,
+            lang,
           ),
-          { scroll: false }
+          { scroll: false },
         );
       else
         router.push(
           getLocalizedPath(
             `${currentPathname}/1?${sortSearchParams(newSearchParams).toString()}`,
-            lang
+            lang,
           ),
-          { scroll: false }
+          { scroll: false },
         );
     },
-    [router, searchParams, lang, minAvailablePrice, maxAvailablePrice]
+    [router, searchParams, lang, minAvailablePrice, maxAvailablePrice],
   );
 
   // Обробник зміни слайдера (з дебаунсом)
@@ -180,7 +182,7 @@ const PriceSelector = ({
   };
 
   const toggleOpen = () => {
-    setIsOpen((prev) => !prev);
+    setIsOpen(prev => !prev);
     setOpen(nameOpen);
   };
 
@@ -203,14 +205,14 @@ const PriceSelector = ({
       min: 5000,
       max: maxAvailablePrice,
     },
-  ].filter((option) => option.min <= maxAvailablePrice && option.max >= minAvailablePrice); // Фільтруємо неактуальні опції
+  ].filter(option => option.min <= maxAvailablePrice && option.max >= minAvailablePrice); // Фільтруємо неактуальні опції
 
   // Визначення, яка радіокнопка активна
   const getSelectedRangeName = () => {
     const currentMin = parseFloat(searchParams.get('minprice') || minAvailablePrice.toString());
     const currentMax = parseFloat(searchParams.get('maxprice') || maxAvailablePrice.toString());
 
-    const foundOption = priceOptions.find((option) => {
+    const foundOption = priceOptions.find(option => {
       // Порівнюємо з округленням, щоб уникнути проблем з плаваючою точкою
       return (
         parseFloat(option.min.toFixed(2)) === parseFloat(currentMin.toFixed(2)) &&
@@ -250,13 +252,13 @@ const PriceSelector = ({
                 type="number" // Змінено на number
                 placeholder={lang == 'ru' ? 'Мин' : 'Мін'}
                 value={priceRange[0].toFixed(0)} // Округлюємо для відображення
-                onChange={(e) => handleInputChange(e, 'min')}
+                onChange={e => handleInputChange(e, 'min')}
               />
               <input
                 type="number" // Змінено на number
                 placeholder="Макс"
                 value={priceRange[1].toFixed(0)} // Округлюємо для відображення
-                onChange={(e) => handleInputChange(e, 'max')}
+                onChange={e => handleInputChange(e, 'max')}
               />
             </div>
           </div>

@@ -28,6 +28,7 @@ type SubcategoriesProps = {
   open: string;
   setOpen: any;
   isMob: boolean;
+  linia?: string;
 };
 
 const Subcategories: React.FC<SubcategoriesProps> = ({
@@ -40,6 +41,7 @@ const Subcategories: React.FC<SubcategoriesProps> = ({
   open,
   setOpen,
   isMob,
+  linia,
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -75,17 +77,17 @@ const Subcategories: React.FC<SubcategoriesProps> = ({
     const currentSubcategoryIdsInUrl = searchParams.get('subcategory');
     const newSelectedState: Record<number, boolean> = {};
 
-    listSubcategories.forEach((subcat) => {
+    listSubcategories.forEach(subcat => {
       newSelectedState[subcat.id] = false;
     });
 
     if (currentSubcategoryIdsInUrl) {
       const ids = currentSubcategoryIdsInUrl
         .split(',')
-        .map((idStr) => parseInt(idStr.trim()))
-        .filter((id) => !isNaN(id) && listSubcategories.some((subcat) => subcat.id === id));
+        .map(idStr => parseInt(idStr.trim()))
+        .filter(id => !isNaN(id) && listSubcategories.some(subcat => subcat.id === id));
 
-      ids.forEach((id) => {
+      ids.forEach(id => {
         newSelectedState[id] = true;
       });
     }
@@ -99,14 +101,14 @@ const Subcategories: React.FC<SubcategoriesProps> = ({
       ? searchParams
           .get('subcategory')!
           .split(',')
-          .map((idStr) => parseInt(idStr.trim()))
-          .filter((id) => !isNaN(id))
+          .map(idStr => parseInt(idStr.trim()))
+          .filter(id => !isNaN(id))
       : [];
 
     const isCurrentlySelected = currentSubcategoryIds.includes(subcategoryId);
 
     if (isCurrentlySelected) {
-      currentSubcategoryIds = currentSubcategoryIds.filter((id) => id !== subcategoryId);
+      currentSubcategoryIds = currentSubcategoryIds.filter(id => id !== subcategoryId);
     } else {
       currentSubcategoryIds.push(subcategoryId);
     }
@@ -114,10 +116,7 @@ const Subcategories: React.FC<SubcategoriesProps> = ({
     if (currentSubcategoryIds.length > 0) {
       if (brand) {
         if (!searchParams.toString().includes('category')) {
-          newSearchParams.set(
-            'category',
-            listSubcategories[0]?.categoryId.toString() || ''
-          );
+          newSearchParams.set('category', listSubcategories[0]?.categoryId.toString() || '');
         }
         newSearchParams.set('subcategory', currentSubcategoryIds.join(','));
       }
@@ -127,8 +126,8 @@ const Subcategories: React.FC<SubcategoriesProps> = ({
 
     if (brand) {
       return getLocalizedPath(
-        `/${lang}/brands/${brand}/1?${sortSearchParams(newSearchParams).toString()}`,
-        lang
+        `/${lang}/brands/${brand}${linia ? `/${linia}` : ''}/1?${sortSearchParams(newSearchParams).toString()}`,
+        lang,
       );
     }
 
@@ -157,14 +156,18 @@ const Subcategories: React.FC<SubcategoriesProps> = ({
   };
 
   // Обробник кліку для уникнення дефолтної перезавантажувальної поведінки та виклику router.push
-  const handleCheckboxChange = (subcategoryId: number, subcategoryUrl: string, e: React.MouseEvent) => {
+  const handleCheckboxChange = (
+    subcategoryId: number,
+    subcategoryUrl: string,
+    e: React.MouseEvent,
+  ) => {
     e.preventDefault();
     const targetUrl = getHandleCheckboxChange(subcategoryId, subcategoryUrl);
     router.push(targetUrl, { scroll: false });
   };
 
   const toggleDropdown = () => {
-    setIsDropdownOpen((prevState) => !prevState);
+    setIsDropdownOpen(prevState => !prevState);
     setOpen(nameOpen);
   };
 
@@ -181,45 +184,47 @@ const Subcategories: React.FC<SubcategoriesProps> = ({
         </span>
       </div>
       <div
-          style={{
-              left: '5px',
-              display: ((isDropdownOpen && !isMobile) || nameOpen == open) ? 'block' : 'none'
-          }}
-          className={isMobile ? 'dropdownFilterMobile dropdown' : ''}
+        style={{
+          left: '5px',
+          display: (isDropdownOpen && !isMobile) || nameOpen == open ? 'block' : 'none',
+        }}
+        className={isMobile ? 'dropdownFilterMobile dropdown' : ''}
       >
-          <ul className="brands-list filter-scroll" ref={scrollContainerRef}>
-              {sortedSubcategories.map((subcategory) => {
-                  const subcategoryEngUrl = UkrToEng(subcategory.nameru);
-                  const generatedHref = getHandleCheckboxChange(subcategory.id, subcategoryEngUrl);
+        <ul className="brands-list filter-scroll" ref={scrollContainerRef}>
+          {sortedSubcategories.map(subcategory => {
+            const subcategoryEngUrl = UkrToEng(subcategory.nameru);
+            const generatedHref = getHandleCheckboxChange(subcategory.id, subcategoryEngUrl);
 
-                  return (
-                      <li key={subcategory.id} className="subcategories-item">
-                          <Link
-                              href={generatedHref.endsWith('?') ? generatedHref.slice(0, -1) : generatedHref}
-                              onClick={(e) => handleCheckboxChange(subcategory.id, subcategoryEngUrl, e)}
-                              style={{ textDecoration: 'none', width: '100%' }}
-                          >
-                              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                                  <input
-                                      type="checkbox"
-                                      checked={
-                                          selectedSubcategories[subcategory.id] ||
-                                          currentPathname?.includes(subcategoryEngUrl) ||
-                                          false
-                                      }
-                                      readOnly
-                                      style={{ display: 'none' }}
-                                  />
-                                  <span className="custom-checkbox"></span>
-                                  <span className="subcategory-name">
-                                      {lang !== 'ru' ? subcategory.nameuk : subcategory.nameru}
-                                  </span>
-                              </label>
-                          </Link>
-                      </li>
-                  );
-              })}
-          </ul>
+            return (
+              <li key={subcategory.id} className="subcategories-item">
+                <Link
+                  href={generatedHref.endsWith('?') ? generatedHref.slice(0, -1) : generatedHref}
+                  onClick={e => handleCheckboxChange(subcategory.id, subcategoryEngUrl, e)}
+                  style={{ textDecoration: 'none', width: '100%' }}
+                >
+                  <label
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={
+                        selectedSubcategories[subcategory.id] ||
+                        currentPathname?.includes(subcategoryEngUrl) ||
+                        false
+                      }
+                      readOnly
+                      style={{ display: 'none' }}
+                    />
+                    <span className="custom-checkbox"></span>
+                    <span className="subcategory-name">
+                      {lang !== 'ru' ? subcategory.nameuk : subcategory.nameru}
+                    </span>
+                  </label>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );

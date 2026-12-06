@@ -16,7 +16,7 @@ const uploadImage = require('./UploadImage');
 const exportRouter = require('./ExportRouter');
 const BasketRouter = require('./BasketRouter');
 const SyncRouter = require('./SyncRouter');
-
+const SeoFilterDescription = require('./SeoFilterDescription');
 
 router.use('/brend', brendRouter);
 router.use('/category', categoryRouter);
@@ -32,9 +32,9 @@ router.use('/rich-text-editor', richTextEditor);
 router.use('/blog', blogRouter);
 router.use('/slides', banersRouter);
 router.use('/upload-image', uploadImage);
-router.use('/export', exportRouter)
+router.use('/export', exportRouter);
 router.use('/basket', BasketRouter);
-router.use('/sync-prices',SyncRouter);
-
+router.use('/sync-prices', SyncRouter);
+router.use('/seo-filter-description', SeoFilterDescription);
 
 module.exports = router;

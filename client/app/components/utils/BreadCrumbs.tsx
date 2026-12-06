@@ -18,16 +18,14 @@ const BreadCrumbs = async ({ listUrles, lang }: Props) => {
         <Link href={getLocalizedPath(`/${lang}`, lang)}>
           <MainSVG /> {lang == 'ru' ? 'Главная' : 'Головна'}
         </Link>
-        {listUrles.slice(0, listUrles.length - 1).map((x) => (
+        {listUrles.slice(0, listUrles.length - 1).map(x => (
           <Link key={x.url} href={`${x.url}`}>
-            <NextSVG />{' '}
-            {x.name && x.name[0] && x.name[0].toUpperCase() + x.name.slice(1)}
+            <NextSVG /> {x.name && x.name[0] && x.name[0].toUpperCase() + x.name.slice(1)}
           </Link>
         ))}
-        {listUrles.slice(listUrles.length - 1, listUrles.length).map((x) => (
+        {listUrles.slice(listUrles.length - 1, listUrles.length).map(x => (
           <div key={x.url}>
-            <NextSVG />{' '}
-            {x.name && x.name[0] && x.name[0].toUpperCase() + x.name.slice(1)}
+            <NextSVG /> {x.name && x.name[0] && x.name[0].toUpperCase() + x.name.slice(1)}
           </div>
         ))}
       </div>

@@ -633,9 +633,15 @@ const Page = async ({ params, searchParams }: Props) => {
         />
         <div className="sore-and-goods">
           {selectSubcategory ? (
-            <h1>{selectSubcategory[`name${lang == 'ru' ? 'ru' : 'uk'}`]}</h1>
+            <h1>
+              {selectSubcategory[`name${lang == 'ru' ? 'ru' : 'uk'}`]}
+              {realNameBrend && ` ${realNameBrend}`}
+            </h1>
           ) : selectCategory ? (
-            <h1>{selectCategory[`name${lang == 'ru' ? 'ru' : 'uk'}`]}</h1>
+            <h1>
+              {selectCategory[`name${lang == 'ru' ? 'ru' : 'uk'}`]}
+              {realNameBrend && ` ${realNameBrend}`}
+            </h1>
           ) : (
             <h1>{lang == 'ru' ? 'Каталог товаров' : 'Каталог товарів'}</h1>
           )}

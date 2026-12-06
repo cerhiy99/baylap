@@ -12,29 +12,40 @@ import IsAdmin from '@/app/components/utils/IsAdmin';
 import { getLocalizedPath } from '@/app/components/utils/getLocalizedPath';
 import Filters from '@/app/components/goods/Filters/Filters';
 import { headers } from 'next/headers';
+import { toSlug } from '@/app/components/utils/addittional';
+import { notFound } from 'next/navigation';
+import { getSeoFilterDescription } from '../../../goods/[...slug]/page';
 
 type Props = {
-  params: Promise<{ lang: Locale; page: string; brend: string }>;
+  params: Promise<{ lang: Locale; slug: string[]; brend: string }>;
   // searchParams ТЕЖ має бути Promise
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
-  //const { lang } = await params;
-  const resolvedSearchParams = await searchParams; // Це тепер реальний об'єкт
-  // Перетворюємо searchParams в URLSearchParams для зручності
+  const resolvedSearchParams = await searchParams;
+  const { lang, brend, slug } = await params;
+
+  // Отримуємо номер сторінки з останнього сегмента slug
+  const page = slug[slug.length - 1];
+  const pageNum = Number(page);
+
+  if (isNaN(pageNum) || pageNum < 1) {
+    return notFound();
+  }
+
+  // Перетворюємо searchParams в URLSearchParams
   const currentSearchParams = new URLSearchParams();
   for (const key in resolvedSearchParams) {
     const value = resolvedSearchParams[key];
     if (Array.isArray(value)) {
-      value.forEach((v) => currentSearchParams.append(key, v));
+      value.forEach(v => currentSearchParams.append(key, v));
     } else if (value !== undefined) {
       currentSearchParams.set(key, value);
     }
   }
 
-  const { lang, brend, page } = await params;
-
+  // Запит даних з бекенду
   const {
     goods: data,
     totalGoods,
@@ -47,35 +58,94 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     totalPages: number;
     filters: any;
     realNameBrend: string;
-  } = await getData(page, limit, currentSearchParams, brend, lang == 'ru' ? 'uk' : 'ru', lang);
+  } = await getData(page, limit, currentSearchParams, brend, lang === 'ru' ? 'uk' : 'ru', lang);
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-  const urlPath = lang === 'ua' ? '' : '/ru';
+  if (!realNameBrend) {
+    return notFound();
+  }
 
-  // Створюємо рядок параметрів, якщо вони існують
-  const searchParamsString = currentSearchParams.toString();
-  const queryString = searchParamsString ? `?${searchParamsString}` : '';
+  // Розбір лінії із ЧПУ (якщо URL вигляду /brands/{brend}/{linia}/{page})
+  let liniaSlug: string | undefined;
+  let realLinia: { id: number; name: string } | undefined;
+  let liniaName: string | undefined;
 
-  // Формуємо повну канонічну URL з параметрами
-  const canonicalUrl = `${baseUrl}${urlPath}/brands/${brend}/${page}`;
-  const uaUrl = `${baseUrl}/brands/${brend}/${page}`;
-  const ruUrl = `${baseUrl}/ru/brands/${brend}/${page}`;
+  if (slug.length > 1) {
+    liniaSlug = slug[0];
+    if (filters?.linias && Array.isArray(filters.linias)) {
+      realLinia = filters.linias.find(
+        (x: any) => toSlug(x.name || '').toLowerCase() === liniaSlug?.toLowerCase(),
+      );
+      if (realLinia) {
+        liniaName = realLinia.name;
+      }
+    }
+  }
 
-  // Локалізовані тексти
-  const titles = {
-    ua: `Косметика ${realNameBrend} купити з доставкою по Україні ${page=='1'?'':` — Сторінка ${page}`}`,
-    ru: `Косметика ${realNameBrend} купить с доставкой по Украине ${page=='1'?'':` — страница ${page}`}`,
-  };
+  const cleanBaseUrl = (process.env.NEXT_PUBLIC_BASE_URL || '').replace(/\/+$/, '');
 
-  const descriptions = {
-    ua: `Вся лінійка продукції ${realNameBrend}. Великий каталог, ціни на косметику ${realNameBrend} в інтернет-магазині в Харкові, Києві${page=='1'?'':` — Сторінка ${page}`}`,
-    ru: ` Вся линейка продукции ${realNameBrend}. Большой каталог, цены на косметику ${realNameBrend} в интернет-магазине в Харькове, Киеве${page=='1'?'':` — Сторінка ${page}`}`,
-  };
-  const isIndexAndFollow = queryString.toString() == '';
+  // Формування ЧПУ-шляху з урахуванням лінії
+  const brandPath = liniaSlug
+    ? `/brands/${brend}/${liniaSlug}/${page}`
+    : `/brands/${brend}/${page}`;
+
+  const canonicalUrl = `${cleanBaseUrl}${lang === 'ru' ? '/ru' : ''}${brandPath}`;
+  const uaUrl = `${cleanBaseUrl}${brandPath}`;
+  const ruUrl = `${cleanBaseUrl}/ru${brandPath}`;
+
+  const pageSuffixUa = page === '1' ? '' : ` — Сторінка ${page}`;
+  const pageSuffixRu = page === '1' ? '' : ` — страница ${page}`;
+
+  // Тексти Title та Description (з урахуванням лінії бренду)
+  let titles: { ua: string; ru: string };
+  let descriptions: { ua: string; ru: string };
+  let seoDescription: null | string = null;
+  if (realLinia) {
+    const brendId: number = filters.brends.find(
+      (x: { name: string; id: number }) => x.name == realNameBrend,
+    ).id;
+    seoDescription = await getSeoFilterDescription({
+      type: 'brand_linia',
+      lang: lang === 'ru' ? 'ru' : 'uk',
+      brendId: brendId,
+      liniaId: realLinia.id,
+      categoryId: null,
+      subcategoryId: null,
+    });
+  }
+
+  if (liniaName) {
+    titles = {
+      ua: `Косметика ${realNameBrend} лінія ${liniaName} — купити з доставкою по Україні | BayLap${pageSuffixUa}`,
+      ru: `Косметика ${realNameBrend} линия ${liniaName} — купить с доставкой по Украине | BayLap${pageSuffixRu}`,
+    };
+    descriptions = {
+      ua: `Продукція ${realNameBrend} серії ${liniaName}. Великий каталог, ціни на косметику ${realNameBrend} в інтернет-магазині з доставкою по Україні${pageSuffixUa}`,
+      ru: `Продукция ${realNameBrend} серии ${liniaName}. Большой каталог, цены на косметику ${realNameBrend} в интернет-магазине с доставкой по Украине${pageSuffixRu}`,
+    };
+  } else {
+    titles = {
+      ua: `Косметика ${realNameBrend} купити з доставкою по Україні | BayLap${pageSuffixUa}`,
+      ru: `Косметика ${realNameBrend} купить с доставкой по Украине | BayLap${pageSuffixRu}`,
+    };
+    descriptions = {
+      ua: `Вся лінійка продукції ${realNameBrend}. Великий каталог, ціни на косметику ${realNameBrend} в інтернет-магазині з доставкою по Україні${pageSuffixUa}`,
+      ru: `Вся линейка продукции ${realNameBrend}. Большой каталог, цены на косметику ${realNameBrend} в интернет-магазине с доставкой по Украине${pageSuffixRu}`,
+    };
+  }
+
+  // Перевірка індексації: видаляємо службові параметри перед перевіркою порожнечі query
+  const checkQueryParams = new URLSearchParams(currentSearchParams.toString());
+  checkQueryParams.delete('liniaName');
+  checkQueryParams.delete('brendName');
+
+  const hasMultipleLinias = (checkQueryParams.get('linia') || '').includes(',');
+  const hasOtherQueryParams = checkQueryParams.toString() !== '';
+
+  const isIndexAndFollow = !hasMultipleLinias && !hasOtherQueryParams;
 
   return {
     title: titles[lang] || titles.ua,
-    description: descriptions[lang] || descriptions.ua,
+    description: seoDescription ? seoDescription : descriptions[lang] || descriptions.ua,
     alternates: {
       canonical: canonicalUrl,
       languages: {
@@ -111,7 +181,7 @@ const getData = async (
   searchParams: URLSearchParams,
   brendName: string,
   delLeng: 'uk' | 'ru',
-  lang: Locale
+  lang: Locale,
 ) => {
   try {
     // Формуємо рядок запиту з searchParams
@@ -121,7 +191,7 @@ const getData = async (
 
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_SERVER}goods/get?brendName=${brendName}&${queryParams.toString()}&delLeng=${delLeng}`,
-      { cache: 'no-cache' }
+      { cache: 'no-cache' },
     );
 
     if (!res.ok) {
@@ -175,8 +245,9 @@ const getData = async (
 };
 
 const Page = async ({ params, searchParams }: Props) => {
-  const { lang, page, brend } = await params;
+  const { lang, slug, brend } = await params;
 
+  const page = slug[slug.length - 1];
   const { miniGoods } = await getDictionary(lang);
   const resolvedSearchParams = await searchParams; // Це тепер реальний об'єкт
 
@@ -185,7 +256,7 @@ const Page = async ({ params, searchParams }: Props) => {
   for (const key in resolvedSearchParams) {
     const value = resolvedSearchParams[key];
     if (Array.isArray(value)) {
-      value.forEach((v) => currentSearchParams.append(key, v));
+      value.forEach(v => currentSearchParams.append(key, v));
     } else if (value !== undefined) {
       currentSearchParams.set(key, value);
     }
@@ -207,27 +278,54 @@ const Page = async ({ params, searchParams }: Props) => {
     realDescriptionBrend: string | null;
   } = await getData(page, limit, currentSearchParams, brend, lang == 'ru' ? 'uk' : 'ru', lang); // Передаємо currentSearchParams
 
+  let linia: undefined | string;
+  let realLinia: undefined | { id: number; name: string };
+  if (slug.length > 1) {
+    linia = slug[0];
+    realLinia = filters.linias.find((x: any) => toSlug(x.name) == linia);
+  }
+
   const headersList = await headers();
   const userAgent = headersList.get('user-agent') || '';
 
   // Проста перевірка на мобільний пристрій
   const isMobile = /mobile|android|iphone|ipad|phone/i.test(userAgent);
 
+  const listUrls = [
+    {
+      name: lang == 'ru' ? 'бренды' : 'бренди',
+      url: getLocalizedPath(`/${lang}/brands`, lang),
+    },
+    {
+      name: realNameBrend,
+      url: getLocalizedPath(`/${lang}/brands/${brend}/1`, lang),
+    },
+  ];
+  if (realLinia) {
+    listUrls.push({
+      name: realLinia.name,
+      url: '',
+    });
+  }
+
+  let seoDescription: null | string = null;
+  if (realLinia) {
+    const brendId: number = filters.brends.find(
+      (x: { name: string; id: number }) => x.name == realNameBrend,
+    ).id;
+    seoDescription = await getSeoFilterDescription({
+      type: 'brand_linia',
+      lang: lang === 'ru' ? 'ru' : 'uk',
+      brendId: brendId,
+      liniaId: realLinia.id,
+      categoryId: null,
+      subcategoryId: null,
+    });
+  }
+
   return (
     <div className="goods-container">
-      <BreadCrumbs
-        lang={lang}
-        listUrles={[
-          {
-            name: lang == 'ru' ? 'бренды' : 'бренди',
-            url: getLocalizedPath(`/${lang}/brands`, lang),
-          },
-          {
-            name: realNameBrend,
-            url: getLocalizedPath(`/${lang}/brands/${brend}/1`, lang),
-          },
-        ]}
-      />
+      <BreadCrumbs lang={lang} listUrles={listUrls} />
       <div className="goods-main">
         {/* Передаємо фільтри, отримані з бекенду, та поточні searchParams */}
         <Filters
@@ -238,9 +336,12 @@ const Page = async ({ params, searchParams }: Props) => {
           brand={brend}
           realName={realNameBrend}
           isMob={isMobile}
+          linia={linia}
         />
         <div className="sore-and-goods">
-          <h1>{realNameBrend}</h1>
+          <h1>
+            {realNameBrend} {realLinia ? realLinia.name : ''}
+          </h1>
 
           <IsAdmin>
             <div style={{ fontSize: '15px', fontWeight: '400' }}>
@@ -264,8 +365,16 @@ const Page = async ({ params, searchParams }: Props) => {
           )}
         </div>
       </div>
-      {realDescriptionBrend && page == '1' && (
+      {!seoDescription && realDescriptionBrend && page == '1' && (
         <div className="desc" dangerouslySetInnerHTML={{ __html: realDescriptionBrend }} />
+      )}
+      {seoDescription && page == '1' && (
+        <div
+          className="desc"
+          dangerouslySetInnerHTML={{
+            __html: seoDescription,
+          }}
+        />
       )}
     </div>
   );

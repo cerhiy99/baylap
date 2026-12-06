@@ -93,7 +93,9 @@
         padding: 8px 20px;
       }
 
-      label {
+      label,
+      .label {
+        text-decoration: none;
         position: relative;
         display: flex;
         align-items: center;

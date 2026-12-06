@@ -3,7 +3,7 @@ const sequelize = require('../db'); // Імпортуємо ваш екземп�
 
 const Brends = sequelize.define('brend', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
-  url: {type:DataTypes.STRING,allowNull:false,unique:true},
+  url: { type: DataTypes.STRING, allowNull: false, unique: true },
   name: { type: DataTypes.STRING, allowNull: false },
   descriptionuk: {
     type: DataTypes.TEXT('long'),
@@ -138,7 +138,7 @@ const Goods = sequelize.define(
   },
   {
     tableName: 'goods',
-  }
+  },
 );
 
 Brends.hasMany(Goods);
@@ -316,7 +316,7 @@ const Linia = sequelize.define(
   },
   {
     tableName: 'linia',
-  }
+  },
 );
 
 Linia.hasMany(Goods, { foreignKey: 'liniaId' });
@@ -430,6 +430,69 @@ const Basket = sequelize.define('basket', {
 Users.hasMany(Basket);
 Basket.belongsTo(Users, { foreignKey: 'userId' });
 
+const SeoFilterDescription = sequelize.define(
+  'seoFilterDescription',
+  {
+    id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+    type: {
+      type: DataTypes.ENUM('category_brand', 'subcategory_brand', 'brand_linia'),
+      allowNull: false,
+    },
+    categoryId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: null,
+    },
+    subcategoryId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: null,
+    },
+    brendId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: null,
+    },
+    liniaId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: null,
+    },
+    descriptionuk: {
+      type: DataTypes.TEXT('long'),
+      allowNull: true,
+      defaultValue: null,
+    },
+    descriptionru: {
+      type: DataTypes.TEXT('long'),
+      allowNull: true,
+      defaultValue: null,
+    },
+  },
+  {
+    tableName: 'seo_filter_descriptions',
+    indexes: [
+      {
+        unique: true,
+        fields: ['type', 'categoryId', 'subcategoryId', 'brendId', 'liniaId'],
+        name: 'uq_seo_filter_combo',
+      },
+    ],
+  },
+);
+
+Category.hasMany(SeoFilterDescription, { foreignKey: 'categoryId' });
+SeoFilterDescription.belongsTo(Category, { foreignKey: 'categoryId' });
+
+Subcategory.hasMany(SeoFilterDescription, { foreignKey: 'subcategoryId' });
+SeoFilterDescription.belongsTo(Subcategory, { foreignKey: 'subcategoryId' });
+
+Brends.hasMany(SeoFilterDescription, { foreignKey: 'brendId' });
+SeoFilterDescription.belongsTo(Brends, { foreignKey: 'brendId' });
+
+Linia.hasMany(SeoFilterDescription, { foreignKey: 'liniaId' });
+SeoFilterDescription.belongsTo(Linia, { foreignKey: 'liniaId' });
+
 module.exports = {
   Brends,
   CountryMade,
@@ -451,5 +514,6 @@ module.exports = {
   ReviewImg,
   Blog,
   Baners,
-  Basket
+  Basket,
+  SeoFilterDescription,
 };

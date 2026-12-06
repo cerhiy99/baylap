@@ -30,6 +30,9 @@ router.get('/getSelectGoodsForSitemapWithImg', GoodsControllers.GetSelectGoodsFo
 router.get('/getMiniGoods', GoodsControllers.GetMiniGoods);
 router.post('/editLine/:idLine', IsAdminMiddleWare, GoodsControllers.EditLine);
 router.post('/delLine/:idLine', IsAdminMiddleWare, GoodsControllers.DelLine);
-router.patch('/setDiscount',IsAdminMiddleWare,GoodsControllers.SetDiscount);
+router.patch('/setDiscount', IsAdminMiddleWare, GoodsControllers.SetDiscount);
+router.get('/getCategoryBrendForSitemap', GoodsControllers.GetCategoryBrendForSitemap);
+router.get('/getSubcategoryBrendForSitemap', GoodsControllers.GetSubcategoryBrendForSitemap);
+router.get('/getBrendLinasForSitemap', GoodsControllers.GetBrendLinasForSitemap);
 
 module.exports = router;
