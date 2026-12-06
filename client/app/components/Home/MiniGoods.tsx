@@ -35,7 +35,7 @@ const MiniGoods = ({ goods, dictionary, lang }: Props) => {
     setSelectVolumeIdx(clickedVolumeIdx);
   };
   const { t } = useTranslation();
-  console.log(43434,goods);
+
   return (
     <Link
       href={getLocalizedPath(`/${lang}/goods/${goods.volumes[0].url}`, lang)}
@@ -78,11 +78,11 @@ const MiniGoods = ({ goods, dictionary, lang }: Props) => {
             className="object-contain" // або object-cover, щоб зберегти пропорції
           />
         </div>
-        <div className='divh3'>{lang == 'ru' ? goods.nameru : goods.nameuk}</div>
+        <div className="divh3">{lang == 'ru' ? goods.nameru : goods.nameuk}</div>
         <div className="rating-and-reviews">
           <div className="rating">
             <div style={{ display: 'flex', gap: '2px' }}>
-              {[1, 2, 3, 4, 5].map((star) => (
+              {[1, 2, 3, 4, 5].map(star => (
                 <svg
                   key={star}
                   width="14"
@@ -100,7 +100,7 @@ const MiniGoods = ({ goods, dictionary, lang }: Props) => {
             </span>
           </div>
           <div className="reviews">
-            {lang=='ru'?'Отзывы':'Відгуки'} ({/*goods.countReview*/}
+            {lang == 'ru' ? 'Отзывы' : 'Відгуки'} ({/*goods.countReview*/}
             {goods.reviews?.length || 0})
           </div>
         </div>
@@ -108,7 +108,7 @@ const MiniGoods = ({ goods, dictionary, lang }: Props) => {
           {goods.volumes.map((x, idx) => (
             <div
               key={x.id}
-              onClick={(e) => {
+              onClick={e => {
                 e.preventDefault();
                 clickToVolume(idx);
               }}

@@ -83,10 +83,10 @@ export default function RootLayout({
     if (!pathname) return;
 
     if (user?.email === 'meneger@gmail.com') {
-      const ok = avabileForMeneger.some((item) => pathname.includes(item));
+      const ok = avabileForMeneger.some(item => pathname.includes(item));
       setIsTrue(ok);
     } else if (user?.adminAccess === 'admin') {
-      const ok = avabileForAdmin.some((item) => pathname.includes(item));
+      const ok = avabileForAdmin.some(item => pathname.includes(item));
       setIsTrue(ok);
     }
   }, [pathname, user]);
@@ -95,182 +95,189 @@ export default function RootLayout({
     return <div>У вас недостатньо прав</div>;
   }
   return (
-    <div id="admin-container" className="admin-container">
-      <div className="header-admin-cont">
-        <div className="header-admin">
-          <div className="left">
-            <Link href={`/${lang == 'ua' ? '' : 'ru'}`} className="header__link">
-              <HomeSVG />
-            </Link>
-            <div className="header__Button" onClick={toggleMobileMenu}>
-              <HomeSVG />
-            </div>
-            <div className="desktop-menu">
-              {isRole === 'owner' && (
-                <>
-                  <div className="goods-dropdown-container">
-                    <Link href={getLocalizedPath(`/${lang}/admin/`, lang)}>Товары</Link>
-                    <div className="goods-dropdown">
-                      <Link href={getLocalizedPath(`/${lang}/admin/brand`, lang)}>
-                        Добавити бренд
-                      </Link>
-                      <Link href={getLocalizedPath(`/${lang}/admin/update-brend`, lang)}>
-                        Оновити бренд
-                      </Link>
-                      <Link href={getLocalizedPath(`/${lang}/admin/country-made`, lang)}>
-                        Добавити країну виробника
-                      </Link>
-                      <Link href={getLocalizedPath(`/${lang}/admin/category`, lang)}>
-                        Добавити категорію
-                      </Link>
-                      <Link href={getLocalizedPath(`/${lang}/admin/category-filter`, lang)}>
-                        Добавити фільтр для категорій
-                      </Link>
-                      <Link href={getLocalizedPath(`/${lang}/admin/subcategory`, lang)}>
-                        Добавити підкатегорію
-                      </Link>
-                      <Link href={getLocalizedPath(`/${lang}/admin/recognitions`, lang)}>
-                        Додати призначення
-                      </Link>
-                      <Link href={getLocalizedPath(`/${lang}/admin/line`, lang)}>Додати лінію</Link>
-                      <div className="line" />
-                      <Link href={getLocalizedPath(`/${lang}/admin/add-product`, lang)}>
-                        Добавить товар
-                      </Link>
-                      <div className="line" />
-                      <Link href={getLocalizedPath(`/${lang}/admin/goods`, lang)}>
-                        Статистика товаров
-                      </Link>
-                      <Link href={getLocalizedPath(`/${lang}/admin/`, lang)}>Список товаров</Link>
-                      <Link href={getLocalizedPath(`/${lang}/admin/goodsFilter`, lang)}>
-                        Фільтр товарів
-                      </Link>
-                      <div className="line" />
-                      <Link href={getLocalizedPath(`/${lang}/admin/instruktion`, lang)}>
-                        Інструкція
-                      </Link>
-                      <Link
-                        href={getLocalizedPath(
-                          `/${lang}/admin/sync-prices`,
-                          lang
-                        )}
-                      >
-                        Синхронізація ціни
-                      </Link>
+    <body>
+      <div id="admin-container" className="admin-container">
+        <div className="header-admin-cont">
+          <div className="header-admin">
+            <div className="left">
+              <Link href={`/${lang == 'ua' ? '' : 'ru'}`} className="header__link">
+                <HomeSVG />
+              </Link>
+              <div className="header__Button" onClick={toggleMobileMenu}>
+                <HomeSVG />
+              </div>
+              <div className="desktop-menu">
+                {isRole === 'owner' && (
+                  <>
+                    <div className="goods-dropdown-container">
+                      <Link href={getLocalizedPath(`/${lang}/admin/`, lang)}>Товары</Link>
+                      <div className="goods-dropdown">
+                        <Link href={getLocalizedPath(`/${lang}/admin/brand`, lang)}>
+                          Добавити бренд
+                        </Link>
+                        <Link href={getLocalizedPath(`/${lang}/admin/update-brend`, lang)}>
+                          Оновити бренд
+                        </Link>
+                        <Link href={getLocalizedPath(`/${lang}/admin/country-made`, lang)}>
+                          Добавити країну виробника
+                        </Link>
+                        <Link
+                          href={getLocalizedPath(`/${lang}/admin/seofilterdescriptionform`, lang)}
+                        >
+                          Добавити описи
+                        </Link>
+                        <Link href={getLocalizedPath(`/${lang}/admin/category`, lang)}>
+                          Добавити категорію
+                        </Link>
+                        <Link href={getLocalizedPath(`/${lang}/admin/category-filter`, lang)}>
+                          Добавити фільтр для категорій
+                        </Link>
+                        <Link href={getLocalizedPath(`/${lang}/admin/subcategory`, lang)}>
+                          Добавити підкатегорію
+                        </Link>
+                        <Link href={getLocalizedPath(`/${lang}/admin/recognitions`, lang)}>
+                          Додати призначення
+                        </Link>
+                        <Link href={getLocalizedPath(`/${lang}/admin/line`, lang)}>
+                          Додати лінію
+                        </Link>
+                        <div className="line" />
+                        <Link href={getLocalizedPath(`/${lang}/admin/add-product`, lang)}>
+                          Добавить товар
+                        </Link>
+                        <div className="line" />
+                        <Link href={getLocalizedPath(`/${lang}/admin/goods`, lang)}>
+                          Статистика товаров
+                        </Link>
+                        <Link href={getLocalizedPath(`/${lang}/admin/`, lang)}>Список товаров</Link>
+                        <Link href={getLocalizedPath(`/${lang}/admin/goodsFilter`, lang)}>
+                          Фільтр товарів
+                        </Link>
+                        <div className="line" />
+                        <Link href={getLocalizedPath(`/${lang}/admin/instruktion`, lang)}>
+                          Інструкція
+                        </Link>
+                        <Link href={getLocalizedPath(`/${lang}/admin/sync-prices`, lang)}>
+                          Синхронізація ціни
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                  <div className="goods-dropdown-container">
-                    <Link href={getLocalizedPath(`/${lang}/admin/blog/add`, lang)}>Блог</Link>
-                    <div className="goods-dropdown">
-                      <Link href={getLocalizedPath(`/${lang}/admin/blog/update/selectBlog`, lang)}>
-                        Список блогу
-                      </Link>
-                      <Link href={getLocalizedPath(`/${lang}/admin/blog/add`, lang)}>
-                        Добавити Блог
-                      </Link>
+                    <div className="goods-dropdown-container">
+                      <Link href={getLocalizedPath(`/${lang}/admin/blog/add`, lang)}>Блог</Link>
+                      <div className="goods-dropdown">
+                        <Link
+                          href={getLocalizedPath(`/${lang}/admin/blog/update/selectBlog`, lang)}
+                        >
+                          Список блогу
+                        </Link>
+                        <Link href={getLocalizedPath(`/${lang}/admin/blog/add`, lang)}>
+                          Добавити Блог
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                </>
-              )}
-              {user?.email == 'meneger@gmail.com' || user?.adminAccess == 'owner' ? (
-                <Link href={getLocalizedPath(`/${lang}/admin/orders`, lang)}>Заказы</Link>
-              ) : (
-                <></>
-              )}
-              <Link href={`/${lang}/admin/orders-for-manager`}>Заказы для менеджера</Link>
-              {isRole === 'owner' && (
-                <>
-                  <Link href={getLocalizedPath(`/${lang}/admin/reviews`, lang)}>Комментарии</Link>
-                  <Link href={getLocalizedPath(`/${lang}/admin/users`, lang)}>Пользователи</Link>
-                  <div className="goods-dropdown-container">
-                    <Link href={getLocalizedPath(`/${lang}/admin/bane`, lang)}>Банеры</Link>
-                  </div>{' '}
-                </>
-              )}
+                  </>
+                )}
+                {user?.email == 'meneger@gmail.com' || user?.adminAccess == 'owner' ? (
+                  <Link href={getLocalizedPath(`/${lang}/admin/orders`, lang)}>Заказы</Link>
+                ) : (
+                  <></>
+                )}
+                <Link href={`/${lang}/admin/orders-for-manager`}>Заказы для менеджера</Link>
+                {isRole === 'owner' && (
+                  <>
+                    <Link href={getLocalizedPath(`/${lang}/admin/reviews`, lang)}>Комментарии</Link>
+                    <Link href={getLocalizedPath(`/${lang}/admin/users`, lang)}>Пользователи</Link>
+                    <div className="goods-dropdown-container">
+                      <Link href={getLocalizedPath(`/${lang}/admin/bane`, lang)}>Банеры</Link>
+                    </div>{' '}
+                  </>
+                )}
+              </div>
             </div>
-          </div>
 
-          <div className="right">
-            <Link href={'#'} className="admin-greeting">
-              Добрый день, {isRole === 'owner' ? 'Admin' : 'Manager'}
-            </Link>
-            <div className="right__wrapper">
-              <Link href={getLocalizedPath(`/${lang}`, lang)}>Выход</Link>
-              <ExitSVG color="white" />
+            <div className="right">
+              <Link href={'#'} className="admin-greeting">
+                Добрый день, {isRole === 'owner' ? 'Admin' : 'Manager'}
+              </Link>
+              <div className="right__wrapper">
+                <Link href={getLocalizedPath(`/${lang}`, lang)}>Выход</Link>
+                <ExitSVG color="white" />
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Mobile Menu */}
-      <div className={`mobile-menu ${mobileMenuOpen ? 'open' : ''}`}>
-        <div onClick={() => setMobileMenuOpen(false)} className="mobile-menu-content">
-          {isRole == 'owner' && (
-            <>
-              <Link href={getLocalizedPath(`/${lang}/admin/brand`, lang)}>Добавити бренд</Link>
-              <Link href={getLocalizedPath(`/${lang}/admin/country-made`, lang)}>
-                Добавити країну виробника
-              </Link>
-              <Link href={getLocalizedPath(`/${lang}/admin/category`, lang)}>
-                Добавити категорію
-              </Link>
-              <Link href={getLocalizedPath(`/${lang}/admin/category-filter`, lang)}>
-                Добавити фільтр для категорій
-              </Link>
-              <Link href={getLocalizedPath(`/${lang}/admin/subcategory`, lang)}>
-                Добавити підкатегорію
-              </Link>
-              <Link href={getLocalizedPath(`/${lang}/admin/recognitions`, lang)}>
-                Додати призначення
-              </Link>
-              <Link href={getLocalizedPath(`/${lang}/admin/line`, lang)}>Додати лінію</Link>
-              <div className="line" />
-              <Link href={getLocalizedPath(`/${lang}/admin/add-product`, lang)}>
-                Добавить товар
-              </Link>
-              <div className="line" />
-              <Link href={getLocalizedPath(`/${lang}/admin/goods`, lang)}>Статистика товаров</Link>
-              <Link href={getLocalizedPath(`/${lang}/admin/`, lang)}>Список товаров</Link>
-              <Link href={getLocalizedPath(`/${lang}/admin/goodsFilter`, lang)}>
-                Фільтр товарів
-              </Link>
-              <div className="line" />
-              <Link href={getLocalizedPath(`/${lang}/admin/instruktion`, lang)}>Інструкція</Link>
-              <Link href={getLocalizedPath(`/${lang}/admin/blog/add`, lang)}>Блог</Link>
-              <Link href={`/${lang}/admin/orders`}>Заказы</Link>
-              <Link href={`/${lang}/admin/orders-for-manager`}>Заказы для менеджера</Link>
-              <Link href={getLocalizedPath(`/${lang}/admin/reviews`, lang)}>Комментарии</Link>
-              <Link href={getLocalizedPath(`/${lang}/admin/users`, lang)}>Пользователи</Link>
-              <Link href={getLocalizedPath(`/${lang}/admin/bane`, lang)}>Банеры</Link>
-            </>
-          )}
-          {isRole == 'admin' && (
-            <>
-              {user?.email == 'meneger@gmail.com' && (
-                <Link href={getLocalizedPath(`/${lang}/admin/orders`, lang)}>Заказы</Link>
-              )}
-              <Link href={getLocalizedPath(`/${lang}/admin/orders-for-manager`, lang)}>
-                Заказы для менеджера
-              </Link>
-            </>
-          )}
+        {/* Mobile Menu */}
+        <div className={`mobile-menu ${mobileMenuOpen ? 'open' : ''}`}>
+          <div onClick={() => setMobileMenuOpen(false)} className="mobile-menu-content">
+            {isRole == 'owner' && (
+              <>
+                <Link href={getLocalizedPath(`/${lang}/admin/brand`, lang)}>Добавити бренд</Link>
+                <Link href={getLocalizedPath(`/${lang}/admin/country-made`, lang)}>
+                  Добавити країну виробника
+                </Link>
+                <Link href={getLocalizedPath(`/${lang}/admin/category`, lang)}>
+                  Добавити категорію
+                </Link>
+                <Link href={getLocalizedPath(`/${lang}/admin/category-filter`, lang)}>
+                  Добавити фільтр для категорій
+                </Link>
+                <Link href={getLocalizedPath(`/${lang}/admin/subcategory`, lang)}>
+                  Добавити підкатегорію
+                </Link>
+                <Link href={getLocalizedPath(`/${lang}/admin/recognitions`, lang)}>
+                  Додати призначення
+                </Link>
+                <Link href={getLocalizedPath(`/${lang}/admin/line`, lang)}>Додати лінію</Link>
+                <div className="line" />
+                <Link href={getLocalizedPath(`/${lang}/admin/add-product`, lang)}>
+                  Добавить товар
+                </Link>
+                <div className="line" />
+                <Link href={getLocalizedPath(`/${lang}/admin/goods`, lang)}>
+                  Статистика товаров
+                </Link>
+                <Link href={getLocalizedPath(`/${lang}/admin/`, lang)}>Список товаров</Link>
+                <Link href={getLocalizedPath(`/${lang}/admin/goodsFilter`, lang)}>
+                  Фільтр товарів
+                </Link>
+                <div className="line" />
+                <Link href={getLocalizedPath(`/${lang}/admin/instruktion`, lang)}>Інструкція</Link>
+                <Link href={getLocalizedPath(`/${lang}/admin/blog/add`, lang)}>Блог</Link>
+                <Link href={`/${lang}/admin/orders`}>Заказы</Link>
+                <Link href={`/${lang}/admin/orders-for-manager`}>Заказы для менеджера</Link>
+                <Link href={getLocalizedPath(`/${lang}/admin/reviews`, lang)}>Комментарии</Link>
+                <Link href={getLocalizedPath(`/${lang}/admin/users`, lang)}>Пользователи</Link>
+                <Link href={getLocalizedPath(`/${lang}/admin/bane`, lang)}>Банеры</Link>
+              </>
+            )}
+            {isRole == 'admin' && (
+              <>
+                {user?.email == 'meneger@gmail.com' && (
+                  <Link href={getLocalizedPath(`/${lang}/admin/orders`, lang)}>Заказы</Link>
+                )}
+                <Link href={getLocalizedPath(`/${lang}/admin/orders-for-manager`, lang)}>
+                  Заказы для менеджера
+                </Link>
+              </>
+            )}
 
-          <div className="mobile-menu-footer">
-            <Link
-              href={getLocalizedPath(`/${lang}`, lang)}
-              className="mobile-menu-item exit-link"
-              onClick={toggleMobileMenu}
-            >
-              Выход <ExitSVG color="white" />
-            </Link>
+            <div className="mobile-menu-footer">
+              <Link
+                href={getLocalizedPath(`/${lang}`, lang)}
+                className="mobile-menu-item exit-link"
+                onClick={toggleMobileMenu}
+              >
+                Выход <ExitSVG color="white" />
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="children">
-        {user?.adminAccess == 'admin' && !isTrue ? <div>У вас недостатньо прав</div> : children}
+        <div className="children">
+          {user?.adminAccess == 'admin' && !isTrue ? <div>У вас недостатньо прав</div> : children}
+        </div>
       </div>
-    </div>
+    </body>
   );
 }
-

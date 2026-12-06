@@ -1,0 +1,120 @@
+/* Основні стилі для форми додавання / редагування SEO-описів фільтрів */
+.seo-filter-form {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+
+  .seo-filter-title {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  .field-group {
+    margin-bottom: 15px;
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #333;
+    }
+  }
+
+  /* Стилі для усіх інпутів і селектів */
+  .input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+    background-color: #fff;
+    color: #333;
+    box-sizing: border-box;
+
+    &:disabled {
+      background-color: #eee;
+      color: #777;
+      cursor: not-allowed;
+    }
+  }
+
+  .input:focus {
+    border-color: #007bff;
+    outline: none;
+  }
+
+  /* Заголовки для підрозділів */
+  .sub-title {
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 25px;
+    margin-bottom: 12px;
+    color: #333;
+  }
+
+  .status-message {
+    margin-top: 15px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  /* Кнопки */
+  button.but {
+    background-color: #28a745;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 20px;
+    transition: background-color 0.3s;
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    &.but1 {
+      background-color: #28a745;
+      color: white;
+    }
+
+    &.del {
+      background-color: red;
+    }
+  }
+
+  button.but:hover:not(:disabled) {
+    background-color: #218838;
+
+    &.but1 {
+      background-color: #68c67e;
+    }
+  }
+
+  button[type='submit'].but {
+    background-color: #007bff;
+
+    &.but1 {
+      background-color: #28a745;
+      color: white;
+    }
+
+    &.del {
+      background-color: red;
+    }
+  }
+
+  button[type='submit'].but:hover:not(:disabled) {
+    background-color: #0056b3;
+  }
+}

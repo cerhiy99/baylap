@@ -13,7 +13,7 @@ export default function GoogleAnalytics() {
     const isBot =
       Boolean(navigator.webdriver) ||
       /bot|crawler|spider|meta-externalagent|facebookexternalhit|bingbot|googlebot|keenablebot/i.test(
-        navigator.userAgent
+        navigator.userAgent,
       );
 
     if (isBot) {

@@ -8,12 +8,11 @@ import Providers from '@/app/store/providers';
 
 type Params = Promise<{ lang: Locale }>;
 
-
 export async function generateMetadata() {
-  const baseUrl=process.env.NEXT_PUBLIC_BASE_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
   return {
-   metadataBase:baseUrl
-  }
+    metadataBase: baseUrl,
+  };
 }
 
 export default async function RootLayout({
@@ -26,7 +25,7 @@ export default async function RootLayout({
   const { lang } = await params;
   return (
     <>
-     <head>
+      <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -36,16 +35,14 @@ export default async function RootLayout({
         <GoogleAnalytics />
       </head>
       <body>
-       
-              <header>
-                <Header lang={lang} />
-              </header>
-              <main>{children}</main>
-              <footer>
-                <Footer lang={lang} />
-              </footer>
+        <header>
+          <Header lang={lang} />
+        </header>
+        <main>{children}</main>
+        <footer>
+          <Footer lang={lang} />
+        </footer>
       </body>
-    
     </>
   );
 }

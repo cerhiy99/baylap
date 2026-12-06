@@ -1,13 +1,13 @@
-'use client'
-import Script from 'next/script'
+'use client';
+import Script from 'next/script';
 
-const GTM_ID = 'GTM-MTD2TD49'
+const GTM_ID = 'GTM-MTD2TD49';
 
 export const GTM = () => (
   <>
     <Script
-      id='gtm'
-      strategy='afterInteractive'
+      id="gtm"
+      strategy="afterInteractive"
       dangerouslySetInnerHTML={{
         __html: `
           (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -15,8 +15,8 @@ export const GTM = () => (
           j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
           })(window,document,'script','dataLayer','${GTM_ID}');
-        `
+        `,
       }}
     />
   </>
-)
+);
