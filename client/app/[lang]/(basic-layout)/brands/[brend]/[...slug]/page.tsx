@@ -201,7 +201,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   };
 }
 
-const limit = 5;
+const limit = 20;
 
 // Оновлена функція getData для прийому searchParams
 const getData = async (
