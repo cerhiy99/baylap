@@ -3,7 +3,7 @@
   display: flex;
   position: relative;
   min-width: 167px;
- 
+
   .mini-goods-main1 {
     border: 0.75px solid #e1e6ee;
     min-width: 141px;
@@ -79,9 +79,9 @@
     margin-top: 6px;
     margin-bottom: 10px;
   }
-  &:hover{  
-    @media (min-width:768px) {
-      .divh3{
+  &:hover {
+    @media (min-width: 768px) {
+      .divh3 {
         color: rgb(248, 0, 0);
       }
     }
@@ -160,6 +160,10 @@
       padding: 3px;
       border-radius: 10.92px;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       &:hover {
         background-color: #2695691a;
         border: 0.5px solid #269569;
@@ -168,6 +172,29 @@
     .select-volume {
       background-color: #2695691a;
       border: 0.5px solid #269569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .no-in-stock {
+      opacity: 0.5;
+      position: relative;
+      &::after {
+        content: '';
+        position: absolute;
+
+        left: 0%;
+        top: 50%;
+
+        width: 100%;
+        height: 1px;
+
+        background: #000;
+
+        transform: rotate(20deg);
+        transform-origin: center;
+      }
     }
   }
   .price-and-basket {

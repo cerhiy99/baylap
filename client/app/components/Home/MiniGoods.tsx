@@ -35,7 +35,7 @@ const MiniGoods = ({ goods, dictionary, lang }: Props) => {
     setSelectVolumeIdx(clickedVolumeIdx);
   };
   const { t } = useTranslation();
-
+  console.log(42345434, goods);
   return (
     <Link
       href={getLocalizedPath(`/${lang}/goods/${goods.volumes[0].url}`, lang)}
@@ -113,7 +113,11 @@ const MiniGoods = ({ goods, dictionary, lang }: Props) => {
                 clickToVolume(idx);
               }}
               onMouseEnter={() => hoverVolume(idx)}
-              className={selectVolumeIdx == idx ? 'volume select-volume' : 'volume'}
+              className={
+                selectVolumeIdx == idx
+                  ? `volume select-volume ${x.isAvailability == 'inStock' ? 'stock' : 'no-in-stock'}`
+                  : `volume ${x.isAvailability == 'inStock' ? 'stock' : 'no-in-stock'}`
+              }
             >
               {x.volume.split('||')[lang == 'ru' ? 1 : 0]} {x.nameVolume}
             </div>

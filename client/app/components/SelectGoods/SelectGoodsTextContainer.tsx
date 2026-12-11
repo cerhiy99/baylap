@@ -49,7 +49,6 @@ const SelectGoodsTextContainer = ({
     setisInLike(like.findIndex((x: any) => x.id == selectGoods.id) != -1);
   }, [like]);
 
-
   const inLike = async (e: any) => {
     e.preventDefault();
     if (!isInLike) {
@@ -68,7 +67,7 @@ const SelectGoodsTextContainer = ({
             priceWithDiscount: goods.volumes[0].priceWithDiscount,
             url: goods.volumes[0].url,
           },
-        })
+        }),
       );
     } else {
       dispatch(removeFromLike(selectGoods.id));
@@ -84,7 +83,7 @@ const SelectGoodsTextContainer = ({
   const getGoods = async (idVolume: number, idGoods: number) => {
     try {
       const res = await $host.get(
-        `goods/GetForBasketOrLike?idVolume=${idVolume}&idGoods=${idGoods}`
+        `goods/GetForBasketOrLike?idVolume=${idVolume}&idGoods=${idGoods}`,
       );
       return res.data;
     } catch (err) {
@@ -111,7 +110,7 @@ const SelectGoodsTextContainer = ({
             url: goods.volumes[0].url,
           },
           count: 1,
-        })
+        }),
       );
     }
   };
@@ -121,7 +120,7 @@ const SelectGoodsTextContainer = ({
   };
 
   const unHoverVolume = () => {
-    const searchSelectVolumeId = selectGoods.volumes.findIndex((x) => x.id == selectVolumeId);
+    const searchSelectVolumeId = selectGoods.volumes.findIndex(x => x.id == selectVolumeId);
     //setVolume(clickedVolumeIdx)
   };
   const [fastBuy, setFastBuy] = useState(false);
@@ -186,7 +185,15 @@ const SelectGoodsTextContainer = ({
               ) : (
                 <IoCloseCircle size={21} />
               )}
-              <p>{selectGoods.volumes[selectVolume].isAvailability?'В наявності':'В наличии'}</p>
+              <p>
+                {selectGoods.volumes[selectVolume].isAvailability == 'inStock'
+                  ? lang != 'ru'
+                    ? 'В наявності'
+                    : 'В наличии'
+                  : lang != 'ru'
+                    ? 'Нема в наявності'
+                    : 'Нет в наличии'}
+              </p>
             </div>
           </div>
           <div className="art">Артикул: {selectGoods.volumes[selectVolume].art}</div>
@@ -214,7 +221,7 @@ const SelectGoodsTextContainer = ({
                 style={{ whiteSpace: 'nowrap' }}
                 href={getLocalizedPath(
                   `/${lang}/goods/1?country=${selectGoods.countryMade.id}`,
-                  lang
+                  lang,
                 )}
                 rel="nofollow"
               >
@@ -297,10 +304,8 @@ const SelectGoodsTextContainer = ({
           </div>
           <div className={`relative like ${isInLike ? 'isLike' : ''}`} onClick={inLike}>
             <LikeSVG />
-            <div className="info-abs">
-              {lang == 'ru' ? 'Избранное' : 'Вибране'}
-            </div>    
-          </div>                
+            <div className="info-abs">{lang == 'ru' ? 'Избранное' : 'Вибране'}</div>
+          </div>
         </div>
         <div className="text-container-card delivery">
           <h4>{dictionary.delivery}</h4>
@@ -336,4 +341,3 @@ const SelectGoodsTextContainer = ({
 };
 
 export default SelectGoodsTextContainer;
-
