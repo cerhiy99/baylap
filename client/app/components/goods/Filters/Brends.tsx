@@ -7,6 +7,7 @@ import DownSVG from '../../../assest/Filters/Down.svg';
 import { Locale } from '@/i18n.config';
 import { sortSearchParams } from './SortSerchParams';
 import { getLocalizedPath } from '../../utils/getLocalizedPath';
+import Link from 'next/link';
 
 type Brand = {
   id: number;
@@ -25,6 +26,51 @@ type Props = {
   isMob: boolean;
 };
 
+const computeSelectedBrands = (
+  brands: Brand[],
+  pathname: string,
+  params: URLSearchParams,
+): Record<number, boolean> => {
+  const nextState: Record<number, boolean> = {};
+  brands.forEach(brand => {
+    nextState[brand.id] = false;
+  });
+
+  // 1. Пошук бренду в ЧПУ (brand-slug)
+  const pathnameSegments = pathname.split('/').filter(Boolean);
+  const brandSegment = pathnameSegments.find(s => s.startsWith('brand-'));
+
+  if (brandSegment) {
+    const urlSlug = brandSegment.replace(/^brand-/, '').toLowerCase();
+
+    const foundBrand = brands.find(b => {
+      const brandUrl = b.url ? b.url.toLowerCase() : '';
+      const normalizedName = b.name.toLowerCase().replace(/\s+/g, '-');
+
+      return brandUrl === urlSlug || normalizedName === urlSlug || b.name.toLowerCase() === urlSlug;
+    });
+
+    if (foundBrand) {
+      nextState[foundBrand.id] = true;
+    }
+  }
+
+  // 2. Пошук брендів у query-параметрах ?brend=1,2,3
+  const currentBrandIdsInUrl = params.get('brend');
+  if (currentBrandIdsInUrl) {
+    const ids = currentBrandIdsInUrl
+      .split(',')
+      .map(idStr => parseInt(idStr.trim(), 10))
+      .filter(id => !isNaN(id) && brands.some(b => b.id === id));
+
+    ids.forEach(id => {
+      nextState[id] = true;
+    });
+  }
+
+  return nextState;
+};
+
 const Brands: React.FC<Props> = ({
   lang,
   realBrands,
@@ -37,7 +83,13 @@ const Brands: React.FC<Props> = ({
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [selectedBrands, setSelectedBrands] = useState<Record<number, boolean>>({});
+  const [selectedBrands, setSelectedBrands] = useState<Record<number, boolean>>(() =>
+    computeSelectedBrands(realBrands, currentPathname, searchParams),
+  );
+
+  useEffect(() => {
+    setSelectedBrands(computeSelectedBrands(realBrands, currentPathname, searchParams));
+  }, [searchParams, realBrands, currentPathname]);
   const [selectedLetter, setSelectedLetter] = useState<string>('');
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(true);
   const [isMobile, setIsMobile] = useState<boolean>(isMob);
@@ -57,86 +109,40 @@ const Brands: React.FC<Props> = ({
     };
   }, []);
 
-  // Синхронізація вибраних брендів із URL (з query ?brend=... та з ЧПУ brand-*)
-  useEffect(() => {
-    const newSelectedState: Record<number, boolean> = {};
-    realBrands.forEach(brand => {
-      newSelectedState[brand.id] = false;
-    });
-
-    const currentBrandIdsInUrl = searchParams.get('brend');
-
-    // 1. Пошук бренду в ЧПУ (brand-slug)
-    const pathnameSegments = currentPathname.split('/').filter(Boolean);
-    const brandSegment = pathnameSegments.find(s => s.startsWith('brand-'));
-
-    if (brandSegment) {
-      const urlSlug = brandSegment.replace(/^brand-/, '').toLowerCase();
-
-      const foundBrand = realBrands.find(b => {
-        // Нормалізуємо url та name бренда (замінюємо пробіли і дефіси для гнучкого порівняння)
-        const brandUrl = b.url ? b.url.toLowerCase() : '';
-        const normalizedName = b.name.toLowerCase().replace(/\s+/g, '-');
-
-        return (
-          brandUrl === urlSlug || normalizedName === urlSlug || b.name.toLowerCase() === urlSlug
-        );
-      });
-
-      if (foundBrand) {
-        newSelectedState[foundBrand.id] = true;
-      }
-    }
-
-    // 2. Пошук брендів у query-параметрах ?brend=1,2,3
-    if (currentBrandIdsInUrl) {
-      const ids = currentBrandIdsInUrl
-        .split(',')
-        .map(idStr => parseInt(idStr.trim(), 10))
-        .filter(id => !isNaN(id) && realBrands.some(b => b.id === id));
-
-      ids.forEach(id => {
-        newSelectedState[id] = true;
-      });
-    }
-
-    setSelectedBrands(newSelectedState);
-  }, [searchParams, realBrands, currentPathname]);
-
-  const handleCheckboxChange = (brandId: number) => {
+  const getBrandHref = (brandId: number): string => {
     const targetBrand = realBrands.find(b => b.id === brandId);
-    if (!targetBrand) return;
+    if (!targetBrand) return '#';
 
     const activeBrandIds = Object.keys(selectedBrands)
       .filter(id => selectedBrands[parseInt(id, 10)])
       .map(id => parseInt(id, 10));
 
     const isCurrentlySelected = activeBrandIds.includes(brandId);
-
-    // Очищаємо базовий pathname від старого /brand-*/ та номера сторінки /1
     const basePath = currentPathname.replace(/\/brand-[^/]+/, '').replace(/\/\d+$/, '');
 
     const newSearchParams = new URLSearchParams(searchParams.toString());
+    // Прибираємо службові параметри, якщо вони раптом є в query
+    newSearchParams.delete('brendName');
+    newSearchParams.delete('PAGEN_1');
 
-    // Випадок 1: на сторінці вже був 1 бренд у ЧПУ і клікнули на ІНШИЙ бренд -> замінюємо бренд у шляху
     const hasPathBrand = /\/brand-[^/]+/.test(currentPathname);
+
+    // Випадок 1: на сторінці вже був 1 бренд у ЧПУ і клікають на ІНШИЙ бренд -> замінюємо бренд у ЧПУ
     if (!isCurrentlySelected && hasPathBrand && activeBrandIds.length === 1) {
       const nextSlug = targetBrand.url || targetBrand.name.toLowerCase().replace(/\s+/g, '-');
-
       newSearchParams.delete('brend');
       const queryString = sortSearchParams(newSearchParams).toString();
       const finalUrl = `${basePath}/brand-${nextSlug}/1${queryString ? `?${queryString}` : ''}`;
 
-      router.push(getLocalizedPath(finalUrl, lang), { scroll: false });
-      return;
+      return getLocalizedPath(finalUrl, lang);
     }
 
-    // Стандартний перерахунок списку вибраних брендів
+    // Перерахунок списку вибраних брендів
     const nextBrandIds = isCurrentlySelected
       ? activeBrandIds.filter(id => id !== brandId)
       : [...activeBrandIds, brandId];
 
-    // Якщо в результаті рівно 1 бренд -> ЧПУ /brand-slug/1
+    // Випадок 2: у результаті рівно 1 бренд (включно з переходом із чистої категорії/підкатегорії) -> ЧПУ /brand-slug/1
     if (nextBrandIds.length === 1) {
       const singleBrand = realBrands.find(b => b.id === nextBrandIds[0]);
       const brandSlug = singleBrand?.url || singleBrand?.name.toLowerCase().replace(/\s+/g, '-');
@@ -145,11 +151,10 @@ const Brands: React.FC<Props> = ({
       const queryString = sortSearchParams(newSearchParams).toString();
       const finalUrl = `${basePath}/brand-${brandSlug}/1${queryString ? `?${queryString}` : ''}`;
 
-      router.push(getLocalizedPath(finalUrl, lang), { scroll: false });
-      return;
+      return getLocalizedPath(finalUrl, lang);
     }
 
-    // Якщо 2+ брендів -> ?brend=id1,id2
+    // Випадок 3: 2+ брендів -> ?brend=id1,id2
     if (nextBrandIds.length > 1) {
       newSearchParams.set('brend', nextBrandIds.join(','));
     } else {
@@ -159,7 +164,7 @@ const Brands: React.FC<Props> = ({
     const queryString = sortSearchParams(newSearchParams).toString();
     const finalUrl = `${basePath}/1${queryString ? `?${queryString}` : ''}`;
 
-    router.push(getLocalizedPath(finalUrl, lang), { scroll: false });
+    return getLocalizedPath(finalUrl, lang);
   };
 
   const toggleDropdown = () => {
@@ -281,20 +286,27 @@ const Brands: React.FC<Props> = ({
           </div>
         )}
         <ul className="brands-list filter-scroll" ref={scrollContainerRef}>
-          {sortedBrandsWithSelectedFirst.map(brand => (
-            <li key={brand.id} className="brand-item" data-brand-id={brand.id}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <input
-                  type="checkbox"
-                  checked={selectedBrands[brand.id] || false}
-                  onChange={() => handleCheckboxChange(brand.id)}
-                  style={{ display: 'none' }}
-                />
-                <span className="custom-checkbox"></span>
-                <span className="brand-name">{brand.name}</span>
-              </label>
-            </li>
-          ))}
+          {sortedBrandsWithSelectedFirst.map(brand => {
+            const isChecked = selectedBrands[brand.id] || false;
+            const brandHref = getBrandHref(brand.id);
+
+            return (
+              <li key={brand.id} className="brand-item" data-brand-id={brand.id}>
+                <Link
+                  href={brandHref}
+                  scroll={false}
+                  className={`label ${isChecked ? 'active' : ''}`}
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                >
+                  <input type="checkbox" checked={isChecked} readOnly style={{ display: 'none' }} />
+
+                  <span className="custom-checkbox"></span>
+
+                  <span className="brand-name">{brand.name}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </div>

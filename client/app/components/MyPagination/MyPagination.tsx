@@ -25,7 +25,7 @@ const MyPagination: React.FC<PaginationProps> = ({
     // 1. Визначаємо базовий шлях для пагінації (без номера сторінки)
     // Наприклад, якщо currentPathname = "/ua/goods/2", то baseForPagination має стати "/ua/goods"
     let baseForPagination = currentPathname;
-    const pathSegments = currentPathname.split('/').filter((s) => s !== ''); // Розбиваємо шлях на сегменти
+    const pathSegments = currentPathname.split('/').filter(s => s !== ''); // Розбиваємо шлях на сегменти
 
     // 2. Фільтруємо параметр 'PAGEN_1' з існуючих пошукових параметрів,
     // оскільки він більше не буде використовуватися для пагінації
@@ -37,26 +37,34 @@ const MyPagination: React.FC<PaginationProps> = ({
     const params = new URLSearchParams(
       filteredSearchParams.flatMap(([key, value]) => {
         if (Array.isArray(value)) {
-          return value.map((v) => [key, v]);
+          return value.map(v => [key, v]);
         }
         return value ? [[key, value]] : [];
       }),
     );
 
-    const queryString = params.toString(); // Генеруємо рядок запиту з фільтрів
-
-    // 4. Формуємо кінцевий URL-шлях з номером сторінки
-    let finalPathSegment = '';
-
-    // Якщо сторінка не перша, додаємо її номер до шляху
-    finalPathSegment = `/${page}`;
+    //const newCurrentSearchParams = currentSearchParams.filter((x: [string]) => x[0] != 'brendName');
     // Якщо page === 1, finalPathSegment залишається порожнім, і посилання буде на базовий шлях (наприклад, /ua/goods)
+    const searchParamsArray: [string, string][] = Array.isArray(currentSearchParams)
+      ? currentSearchParams
+      : currentSearchParams && typeof currentSearchParams[Symbol.iterator] === 'function'
+        ? Array.from(currentSearchParams)
+        : currentSearchParams && typeof currentSearchParams === 'object'
+          ? Object.entries(currentSearchParams).filter(([key]) => key !== 'length')
+          : [];
 
-    // 5. Комбінуємо базовий шлях, сегмент сторінки та рядок запиту
-    return `${baseForPagination}${finalPathSegment}${currentSearchParams.toString() != '' ? `?${currentSearchParams.toString()}` : ''}`.replace(
+    const newCurrentSearchParams = searchParamsArray.filter(
+      ([key]) => key !== 'brendName' && key !== 'PAGEN_1',
+    );
+
+    const queryString = new URLSearchParams(newCurrentSearchParams).toString();
+    const finalPathSegment = `/${page}`;
+
+    return `${baseForPagination}${finalPathSegment}${queryString ? `?${queryString}` : ''}`;
+    /*return `${baseForPagination}${finalPathSegment}${newCurrentSearchParams.toString() != '' ? `?${currentSearchParams.toString()}` : ''}`.replace(
       '//',
       '/',
-    );
+    );*/
   };
 
   const renderPageNumbers = () => {
@@ -79,24 +87,15 @@ const MyPagination: React.FC<PaginationProps> = ({
     }
 
     // Determine the range of pages to show around the current page
-    let startMiddle = Math.max(
-      boundaryPages + 1,
-      currentPage - Math.floor(middlePages / 2),
-    );
-    let endMiddle = Math.min(
-      totalPages - boundaryPages,
-      currentPage + Math.floor(middlePages / 2),
-    );
+    let startMiddle = Math.max(boundaryPages + 1, currentPage - Math.floor(middlePages / 2));
+    let endMiddle = Math.min(totalPages - boundaryPages, currentPage + Math.floor(middlePages / 2));
 
     // Adjust the middle range if it overlaps with the start or end boundary pages
     if (endMiddle - startMiddle + 1 < middlePages) {
       // If the range is too small
       if (startMiddle <= boundaryPages + 1) {
         // If it's near the beginning
-        endMiddle = Math.min(
-          totalPages - boundaryPages,
-          startMiddle + middlePages - 1,
-        );
+        endMiddle = Math.min(totalPages - boundaryPages, startMiddle + middlePages - 1);
       } else if (endMiddle >= totalPages - boundaryPages) {
         // If it's near the end
         startMiddle = Math.max(boundaryPages + 1, endMiddle - middlePages + 1);
@@ -147,8 +146,7 @@ const MyPagination: React.FC<PaginationProps> = ({
     // Always show the last page if totalPages > 1 and it hasn't been added yet
     if (
       totalPages > 1 &&
-      (pages.length === 0 ||
-        parseInt(pages[pages.length - 1].key as string) !== totalPages)
+      (pages.length === 0 || parseInt(pages[pages.length - 1].key as string) !== totalPages)
     ) {
       pages.push(
         <PaginationItem
@@ -202,12 +200,7 @@ interface PaginationItemProps {
   lang: Locale;
 }
 
-const PaginationItem: React.FC<PaginationItemProps> = ({
-  page,
-  isActive,
-  href,
-  lang,
-}) => {
+const PaginationItem: React.FC<PaginationItemProps> = ({ page, isActive, href, lang }) => {
   return (
     <li>
       <Link

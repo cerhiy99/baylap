@@ -22,6 +22,21 @@ type Props = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
+export function normalizeLineName(brandName?: string, lineName?: string): string {
+  const brand = (brandName || '').trim();
+  const line = (lineName || '').trim();
+
+  if (!line) return '';
+  if (!brand) return line;
+
+  const escapedBrand = brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const startsWithBrandRegex = new RegExp(`^${escapedBrand}\\b[\\s:–—-]*`, 'i');
+
+  return startsWithBrandRegex.test(line)
+    ? line.replace(startsWithBrandRegex, '').trim() || line
+    : line;
+}
+
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const resolvedSearchParams = await searchParams;
   const { lang, brend, slug } = await params;
@@ -45,6 +60,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     }
   }
 
+  let liniaSlug: string | undefined;
+
+  if (slug.length > 1) {
+    liniaSlug = slug[0];
+  }
+
   // Запит даних з бекенду
   const {
     goods: data,
@@ -58,28 +79,36 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     totalPages: number;
     filters: any;
     realNameBrend: string;
-  } = await getData(page, limit, currentSearchParams, brend, lang === 'ru' ? 'uk' : 'ru', lang);
+  } = await getData(
+    page,
+    limit,
+    currentSearchParams,
+    brend,
+    lang === 'ru' ? 'uk' : 'ru',
+    lang,
+    liniaSlug,
+  );
 
   if (!realNameBrend) {
     return notFound();
   }
 
   // Розбір лінії із ЧПУ (якщо URL вигляду /brands/{brend}/{linia}/{page})
-  let liniaSlug: string | undefined;
+
   let realLinia: { id: number; name: string } | undefined;
-  let liniaName: string | undefined;
+  let liniaNameNoClean: string | undefined;
 
   if (slug.length > 1) {
-    liniaSlug = slug[0];
     if (filters?.linias && Array.isArray(filters.linias)) {
       realLinia = filters.linias.find(
         (x: any) => toSlug(x.name || '').toLowerCase() === liniaSlug?.toLowerCase(),
       );
       if (realLinia) {
-        liniaName = realLinia.name;
+        liniaNameNoClean = realLinia.name;
       }
     }
   }
+  const liniaName = normalizeLineName(realNameBrend, liniaNameNoClean);
 
   const cleanBaseUrl = (process.env.NEXT_PUBLIC_BASE_URL || '').replace(/\/+$/, '');
 
@@ -156,10 +185,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     },
     robots: {
       index: isIndexAndFollow,
-      follow: isIndexAndFollow,
+      follow: true,
       googleBot: {
         index: isIndexAndFollow,
-        follow: isIndexAndFollow,
+        follow: true,
       },
     },
     openGraph: {
@@ -172,7 +201,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   };
 }
 
-const limit = 20;
+const limit = 5;
 
 // Оновлена функція getData для прийому searchParams
 const getData = async (
@@ -182,6 +211,7 @@ const getData = async (
   brendName: string,
   delLeng: 'uk' | 'ru',
   lang: Locale,
+  liniaSlug: string | undefined,
 ) => {
   try {
     // Формуємо рядок запиту з searchParams
@@ -190,7 +220,7 @@ const getData = async (
     queryParams.set('limit', limit.toString()); // Встановлюємо ліміт
 
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_SERVER}goods/get?brendName=${brendName}&${queryParams.toString()}&delLeng=${delLeng}`,
+      `${process.env.NEXT_PUBLIC_API_SERVER}goods/get?brendName=${brendName}${liniaSlug ? `&liniaSlug=${liniaSlug}` : ''}&${queryParams.toString()}&delLeng=${delLeng}`,
       { cache: 'no-cache' },
     );
 
@@ -262,6 +292,12 @@ const Page = async ({ params, searchParams }: Props) => {
     }
   }
 
+  let linia: undefined | string;
+  let realLinia: undefined | { id: number; name: string };
+  if (slug.length > 1) {
+    linia = slug[0];
+  }
+
   const {
     goods: data,
     totalGoods,
@@ -276,14 +312,15 @@ const Page = async ({ params, searchParams }: Props) => {
     filters: any;
     realNameBrend: string;
     realDescriptionBrend: string | null;
-  } = await getData(page, limit, currentSearchParams, brend, lang == 'ru' ? 'uk' : 'ru', lang); // Передаємо currentSearchParams
-
-  let linia: undefined | string;
-  let realLinia: undefined | { id: number; name: string };
-  if (slug.length > 1) {
-    linia = slug[0];
-    realLinia = filters.linias.find((x: any) => toSlug(x.name) == linia);
-  }
+  } = await getData(
+    page,
+    limit,
+    currentSearchParams,
+    brend,
+    lang == 'ru' ? 'uk' : 'ru',
+    lang,
+    linia,
+  ); // Передаємо currentSearchParams
 
   const headersList = await headers();
   const userAgent = headersList.get('user-agent') || '';
@@ -340,9 +377,10 @@ const Page = async ({ params, searchParams }: Props) => {
         />
         <div className="sore-and-goods">
           <h1>
-            {realNameBrend} {realLinia ? realLinia.name : ''}
+            {realLinia
+              ? `${realNameBrend} ${normalizeLineName(realNameBrend, realLinia.name)}`
+              : realNameBrend}
           </h1>
-
           <IsAdmin>
             <div style={{ fontSize: '15px', fontWeight: '400' }}>
               {totalGoods} товаров
@@ -358,7 +396,7 @@ const Page = async ({ params, searchParams }: Props) => {
             <MyPagination
               totalPages={totalPages}
               currentPage={parseInt(page)}
-              currentPathname={`/${lang}/brands/${brend}`}
+              currentPathname={`/${lang}/brands/${brend}${linia ? '/' + slug[0] : ''}`}
               currentSearchParams={currentSearchParams} // Передаємо очищені searchParams
               lang={lang}
             />

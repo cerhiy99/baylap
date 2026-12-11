@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import './Brends.scss';
 import UpSVG from '../../../assest/Filters/Up.svg';
 import DownSVG from '../../../assest/Filters/Down.svg';
@@ -260,6 +260,7 @@ const Linies: React.FC<Props> = ({
       }
     }
   };
+  const router = useRouter();
 
   return (
     <div className="brands-container">
@@ -297,27 +298,47 @@ const Linies: React.FC<Props> = ({
             if (!isChecked && linia) {
               isChecked = toSlug(item.name) == linia;
             }
-
-            return (
-              <li key={item.id} className="brand-item" data-brand-id={item.id}>
-                <Link
-                  className="label"
-                  href={href}
-                  scroll={false}
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    readOnly
-                    tabIndex={-1}
-                    style={{ display: 'none', pointerEvents: 'none' }}
-                  />
-                  <span className="custom-checkbox"></span>
-                  <span className="brand-name">{item.name}</span>
-                </Link>
-              </li>
-            );
+            if (linia) {
+              return (
+                <li key={item.id} className="brand-item" data-brand-id={item.id}>
+                  <Link
+                    className="label"
+                    href={href}
+                    scroll={false}
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      readOnly
+                      tabIndex={-1}
+                      style={{ display: 'none', pointerEvents: 'none' }}
+                    />
+                    <span className="custom-checkbox"></span>
+                    <span className="brand-name">{item.name}</span>
+                  </Link>
+                </li>
+              );
+            } else {
+              return (
+                <li key={item.id} className="brand-item" data-brand-id={item.id}>
+                  <label
+                    onClick={() => router.push(href, { scroll: false })}
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      readOnly
+                      tabIndex={-1}
+                      style={{ display: 'none', pointerEvents: 'none' }}
+                    />
+                    <span className="custom-checkbox"></span>
+                    <span className="brand-name">{item.name}</span>
+                  </label>
+                </li>
+              );
+            }
           })}
         </ul>
       </div>

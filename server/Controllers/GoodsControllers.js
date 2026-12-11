@@ -18,7 +18,7 @@ const {
   Reviews,
 } = require('../models/models');
 const ErrorApi = require('../error/ErrorApi');
-const { Op, Sequelize, fn, literal, QueryTypes } = require('sequelize');
+const { Op, Sequelize, fn, literal, QueryTypes, where, col } = require('sequelize');
 const { Sequelize: sequelize } = require('sequelize');
 const EngToUkr = require('./utils/EngToUkr');
 
@@ -121,6 +121,7 @@ class GoodsControllers {
         isForMan,
         delLeng,
         isLeaveCategoryAndSubcategory,
+        liniaSlug,
         ...productFilterParams
       } = req.query;
       isLeaveCategoryAndSubcategory = isLeaveCategoryAndSubcategory == 'true';
@@ -143,6 +144,23 @@ class GoodsControllers {
           realDescriptionBrend = brendId[`description${lang}`];
           realNameBrendWithLang = brendId[`name${lang}`];
         }
+      }
+      if (liniaSlug) {
+        // Залишаємо тільки літери і цифри в lower case
+        const normalizedInput = liniaSlug
+          .toLowerCase()
+          .replace(/[-_]+/g, ' ')
+          .replace(/[^\p{L}\p{N}\s]+/gu, '')
+          .trim();
+
+        const liniaFromBD = await Linia.findOne({
+          where: where(
+            fn('LOWER', fn('TRIM', col('name'))),
+            { [Op.like]: `%${normalizedInput}%` }, // або точний збіг після нормалізації
+          ),
+        });
+
+        linia = liniaFromBD ? liniaFromBD.id.toString() : null;
       }
       const goodsWhere = {};
       const volumeWhere = {};

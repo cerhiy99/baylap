@@ -374,10 +374,10 @@ export async function generateMetadata({ params, searchParams }: Props) {
     },
     robots: {
       index: isIndexAndFollow,
-      follow: isIndexAndFollow,
+      follow: true,
       googleBot: {
         index: isIndexAndFollow,
-        follow: isIndexAndFollow,
+        follow: true,
       },
     },
   };
