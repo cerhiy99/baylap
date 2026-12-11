@@ -12,7 +12,7 @@ import Link from 'next/link';
 type Brand = {
   id: number;
   name: string;
-  url?: string; // Slug для ЧПУ (наприклад: "barba-italiana" або "davroe")
+  url: string; // Slug для ЧПУ (наприклад: "barba-italiana" або "davroe")
 };
 
 type Props = {
@@ -80,6 +80,7 @@ const Brands: React.FC<Props> = ({
   setOpen,
   isMob,
 }) => {
+  console.log(4234, currentPathname, realBrands);
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -129,7 +130,7 @@ const Brands: React.FC<Props> = ({
 
     // Випадок 1: на сторінці вже був 1 бренд у ЧПУ і клікають на ІНШИЙ бренд -> замінюємо бренд у ЧПУ
     if (!isCurrentlySelected && hasPathBrand && activeBrandIds.length === 1) {
-      const nextSlug = targetBrand.url || targetBrand.name.toLowerCase().replace(/\s+/g, '-');
+      const nextSlug = targetBrand.url || targetBrand.url;
       newSearchParams.delete('brend');
       const queryString = sortSearchParams(newSearchParams).toString();
       const finalUrl = `${basePath}/brand-${nextSlug}/1${queryString ? `?${queryString}` : ''}`;
@@ -145,7 +146,7 @@ const Brands: React.FC<Props> = ({
     // Випадок 2: у результаті рівно 1 бренд (включно з переходом із чистої категорії/підкатегорії) -> ЧПУ /brand-slug/1
     if (nextBrandIds.length === 1) {
       const singleBrand = realBrands.find(b => b.id === nextBrandIds[0]);
-      const brandSlug = singleBrand?.url || singleBrand?.name.toLowerCase().replace(/\s+/g, '-');
+      const brandSlug = singleBrand?.url || singleBrand?.url;
 
       newSearchParams.delete('brend');
       const queryString = sortSearchParams(newSearchParams).toString();

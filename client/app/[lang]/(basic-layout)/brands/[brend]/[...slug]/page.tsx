@@ -25,16 +25,18 @@ type Props = {
 export function normalizeLineName(brandName?: string, lineName?: string): string {
   const brand = (brandName || '').trim();
   const line = (lineName || '').trim();
-
-  if (!line) return '';
+  if (!line) return brand;
   if (!brand) return line;
 
   const escapedBrand = brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const startsWithBrandRegex = new RegExp(`^${escapedBrand}\\b[\\s:–—-]*`, 'i');
 
-  return startsWithBrandRegex.test(line)
+  const cleanLine = startsWithBrandRegex.test(line)
     ? line.replace(startsWithBrandRegex, '').trim() || line
     : line;
+
+  const res = `${brand} ${cleanLine}`.trim();
+  return res;
 }
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
@@ -276,7 +278,6 @@ const getData = async (
 
 const Page = async ({ params, searchParams }: Props) => {
   const { lang, slug, brend } = await params;
-
   const page = slug[slug.length - 1];
   const { miniGoods } = await getDictionary(lang);
   const resolvedSearchParams = await searchParams; // Це тепер реальний об'єкт
@@ -297,7 +298,7 @@ const Page = async ({ params, searchParams }: Props) => {
   if (slug.length > 1) {
     linia = slug[0];
   }
-
+  console.log(1, realLinia, slug);
   const {
     goods: data,
     totalGoods,
@@ -322,8 +323,22 @@ const Page = async ({ params, searchParams }: Props) => {
     linia,
   ); // Передаємо currentSearchParams
 
+  let liniaSlug: string | undefined;
+
+  if (slug.length > 1) {
+    liniaSlug = slug[0];
+  }
+
   const headersList = await headers();
   const userAgent = headersList.get('user-agent') || '';
+  console.log(2, realLinia, slug);
+  if (slug.length > 1) {
+    if (filters?.linias && Array.isArray(filters.linias)) {
+      realLinia = filters.linias.find(
+        (x: any) => toSlug(x.name || '').toLowerCase() === liniaSlug?.toLowerCase(),
+      );
+    }
+  }
 
   // Проста перевірка на мобільний пристрій
   const isMobile = /mobile|android|iphone|ipad|phone/i.test(userAgent);
@@ -344,6 +359,7 @@ const Page = async ({ params, searchParams }: Props) => {
       url: '',
     });
   }
+  console.log(3, realLinia, slug);
 
   let seoDescription: null | string = null;
   if (realLinia) {
@@ -359,6 +375,7 @@ const Page = async ({ params, searchParams }: Props) => {
       subcategoryId: null,
     });
   }
+  console.log(4, realLinia, slug);
 
   return (
     <div className="goods-container">
@@ -376,11 +393,7 @@ const Page = async ({ params, searchParams }: Props) => {
           linia={linia}
         />
         <div className="sore-and-goods">
-          <h1>
-            {realLinia
-              ? `${realNameBrend} ${normalizeLineName(realNameBrend, realLinia.name)}`
-              : realNameBrend}
-          </h1>
+          <h1>{normalizeLineName(realNameBrend, realLinia?.name)}</h1>
           <IsAdmin>
             <div style={{ fontSize: '15px', fontWeight: '400' }}>
               {totalGoods} товаров

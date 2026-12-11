@@ -733,7 +733,7 @@ class GoodsControllers {
       if (brendIds.length > 0) {
         filters.brends = await Brends.findAll({
           where: { id: { [Op.in]: brendIds } },
-          attributes: ['id', 'name'],
+          attributes: ['id', 'name', 'url'],
           order: [['name', 'ASC']],
         });
       } else {
