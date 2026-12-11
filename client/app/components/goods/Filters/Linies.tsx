@@ -133,7 +133,7 @@ const Linies: React.FC<Props> = ({
     const queryString = sortSearchParams(newSearchParams).toString();
     const withQuery = queryString ? `?${queryString}` : '';
 
-    if (isBrend && brand) {
+    if (isBrend || brand) {
       const baseBrandPath = `/brands/${brand}`;
 
       // Якщо вже вибрана 1 лінія на сторінці бренду:
