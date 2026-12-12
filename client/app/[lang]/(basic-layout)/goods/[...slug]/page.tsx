@@ -662,6 +662,7 @@ const Page = async ({ params, searchParams }: Props) => {
       {!seoDescription &&
         !selectSubcategory &&
         selectCategory &&
+        !realNameBrend &&
         page == 1 &&
         selectCategory[`description${lang == 'ru' ? 'ru' : 'uk'}`] && (
           <div
@@ -671,7 +672,7 @@ const Page = async ({ params, searchParams }: Props) => {
             }}
           />
         )}
-      {!seoDescription &&
+      {!realNameBrend &&
         selectSubcategory &&
         page == 1 &&
         selectSubcategory[`description${lang == 'ru' ? 'ru' : 'uk'}`] && (

@@ -416,7 +416,7 @@ const Page = async ({ params, searchParams }: Props) => {
           )}
         </div>
       </div>
-      {!seoDescription && realDescriptionBrend && page == '1' && (
+      {slug.length == 1 && !seoDescription && realDescriptionBrend && page == '1' && (
         <div className="desc" dangerouslySetInnerHTML={{ __html: realDescriptionBrend }} />
       )}
       {seoDescription && page == '1' && (
