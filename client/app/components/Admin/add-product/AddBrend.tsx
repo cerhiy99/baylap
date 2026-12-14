@@ -46,21 +46,11 @@ const AddBrand = () => {
         {success && <Alert severity="success">{success}</Alert>}
         <div className="text-with-input">
           <label htmlFor="brand">Назва бренду</label>
-          <input
-            id="brand"
-            type="text"
-            value={brand}
-            onChange={(e) => setBrand(e.target.value)}
-          />
+          <input id="brand" type="text" value={brand} onChange={e => setBrand(e.target.value)} />
         </div>
         <div className="text-with-input">
-          <label htmlFor="brand">Назва бренду</label>
-          <input
-            id="ur"
-            type="text"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-          />
+          <label htmlFor="brand">url бренду</label>
+          <input id="ur" type="text" value={url} onChange={e => setUrl(e.target.value)} />
         </div>
         <Button variant="contained" color="primary" onClick={addBrand}>
           Додати
